@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Grotta della Donna-Foca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Noto+Sans+Runic&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/motore.css?v=4">
+<script src="assets/motore.js?v=4"></script>
+</head>
+<body>
+<main>
+  <header class="iscrizione">
+    <p class="luogo">Via di Vestri · infermeria</p>
+    <h1>La Grotta della Donna-Foca</h1>
+    <div class="rune"></div>
+  </header>
+  <div class="saga">
+    <p>Ti svegli su un letto di alghe asciutte, in una grotta che dà sul mare. Fuori le onde si rompono, ma qui dentro è caldo. Accanto a te, seduta su una pelle di foca grigia e lucida, c'è una donna dagli occhi scuri e rotondi: la Donna-Foca, che di giorno vive in mare e di notte, quando si toglie la pelle, raccoglie sulla riva quelli che il mare ha quasi preso.</p>
+  </div>
+  <p id="cura"></p>
+  <p id="conta" class="nota"></p>
+  <div class="avviso" id="consiglio"></div>
+  <p class="nota">Non hai perso nulla: le prove superate, le rune incise e tutto quello che avevi già fatto sono ancora tuoi.</p>
+  <div class="scelte"><button id="torna">Alzati e torna dove eri</button></div>
+</main>
+<script>
+  const CURE = {
+    naglfar:     ['Ti stacca dalle caviglie, una per una, tre unghie grigie che ti erano rimaste attaccate, e le butta nel fuoco senza toccarle con le dita. «Quella nave non è per i vivi.»', 'Le navi giuste stanno dentro il porto, non fuori.'],
+    hefring:     ['Ti massaggia la schiena con un olio che sa di pesce e di resina. «Hai voluto andare in alto, eh? In mare, quello che sale troppo poi cade.»', 'Ascolta bene il consiglio di Njörðr: una sola onda lascia vedere il cielo.'],
+    bloduga:     ['Ti sciacqua la bocca con acqua dolce, tre volte. «Il sapore di ferro se ne va. La paura un po\' meno.»', 'Rosso come il sangue dei marinai: non era un tramonto.'],
+    kolga:       ['Ti tiene le mani fra le sue finché le dita non tornano rosa. Ci vuole molto tempo.', 'Dove l\'onda lascia ghiaccio, la nave non deve andare.'],
+    ran:         ['Ti toglie dai capelli un filo di rete sottilissimo, e lo arrotola con cura. «Rán è gentile, finché non lo è più.»', 'La rete di Rán si guarda da lontano. Te l\'avevano anche scritto.'],
+    anello_rete: ['Ti libera il braccio dalle maglie con un coltello d\'osso, tagliandone una alla volta. «Per fortuna ti ho trovato prima che la rete finisse di stringere.»', 'Prima si ripara la rete, poi si pensa all\'oro. Anzi: non ci si pensa proprio.'],
+    mjod:        ['Ti fa bere una tazza di brodo di alghe, amarissimo, e ti guarda finché non l\'hai finito tutto. Poi ride. «Il mjöð degli dèi è fatto per gli dèi.»', 'Il mjöð si travasa. Non si assaggia.'],
+    luccichio:   ['Ti fascia la gamba, dove si vedono ancora i segni di qualche dente. «Non tutto quello che luccica sul fondo è oro. Anzi, quasi niente.»', 'L\'oro buono lo porta su il gabbiano. Tu resta sullo scoglio.'],
+    moneta:      ['Ti rovescia le tasche, e ne cade un po\' di sabbia bagnata. Della moneta, nessuna traccia. «Il mare se l\'è ripresa. Ringrazia che si sia accontentato.»', 'L\'oro di Ægir resta nella sala di Ægir.'],
+    spina:       ['Ti asciuga i capelli fradici, che puzzano di birra dalla radice alle punte. «Ægir ti perdonerà», dice, poco convinta. «Forse.»', 'I barili si spingono. Mai aprirli.']
+  };
+  if (Y.stanza({ tipo: 'via' })) {
+    const id = Y.S.leggi('o_trappola') || '';
+    const c = CURE[id] || ['La Donna-Foca ti rimette in piedi senza farti domande.', 'Guarda bene prima di agire.'];
+    document.getElementById('cura').textContent = c[0];
+    document.getElementById('consiglio').textContent = '«' + c[1] + '»';
+    const n = parseInt(Y.S.leggi('o_cadute') || '0', 10) || 0;
+    document.getElementById('conta').textContent = n === 1
+      ? '«È la prima volta che il mare ti porta da me. Che sia anche l\'ultima.»'
+      : `«È la ${n}ª volta che il mare ti porta qui, ${Y.nome().split(' ')[0]}.»`;
+    if (Y.S.leggi('o_infermeria') !== '1') document.getElementById('torna').textContent = 'Torna sul sentiero';
+    document.getElementById('torna').onclick = () => {
+      const r = Y.S.leggi('o_ritorno') || Y.S.leggi('o_stanza') || 'O_Spiaggia.html';
+      Y.S.togli('o_infermeria');
+      Y.vai(r);
+    };
+    history.pushState(null, '', location.href);
+    window.addEventListener('popstate', () => history.pushState(null, '', location.href));
+  }
+</script>
+</body>
+</html>

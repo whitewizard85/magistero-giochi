@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Lo Scoglio dei Relitti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Noto+Sans+Runic&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/motore.css?v=4">
+<script src="assets/motore.js?v=4"></script>
+</head>
+<body>
+<style>
+  .modo{display:flex; gap:8px; justify-content:center; margin:14px 0 6px}
+  .modo button{font-size:15.5px; padding:8px 14px; border-left-width:1px}
+  .modo button.attivo{background:#FFD166; color:#0C1F2C; border-color:#FFFFFF; font-weight:700}
+  .mare{display:grid; grid-template-columns:repeat(8,1fr) 30px; max-width:410px; margin:10px auto; user-select:none; touch-action:manipulation}
+  .mare button{aspect-ratio:1; padding:0 !important; border-radius:0 !important; border:1px solid #2E6886 !important; background:#0F3D57; text-align:center; font:700 18px "Spectral",serif; color:#FFFFFF}
+  .mare button.n{background:#FFD166; box-shadow:inset 0 0 0 3px #8A5A12}
+  .mare button.a{background:#07141D; color:#5C8AA0}
+  .mare button.fisso{cursor:default}
+  .mare button.fisso.n{background:#FFD166; box-shadow:inset 0 0 0 3px #FFFFFF}
+  .mare button.fisso.a{color:#BFE2EE; box-shadow:inset 0 0 0 2px #BFE2EE}
+  .mare .num{display:flex; align-items:center; justify-content:center; font:700 16px "Spectral",serif; color:#BFE2EE}
+  .mare .num.ok-c{color:#6FF2C6} .mare .num.troppo{color:#FF8FA3}
+  .flotta{display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:center; margin:6px 0 4px; font-size:15px}
+  .flotta span{white-space:nowrap}
+  .flotta i{display:inline-block; width:13px; height:13px; margin-right:2px; background:#FFD166; border-radius:2px; vertical-align:-1px}
+</style>
+<main>
+  <header class="iscrizione">
+    <p class="luogo">Via di Vestri · fuori dalla reggia, fra gli scogli</p>
+    <h1>Lo Scoglio dei Relitti</h1>
+    <div class="rune"></div>
+  </header>
+  <div class="saga">
+    <p>Una corrente gentile ti porta fuori dalla reggia, fino a uno scoglio nero dove il fondale si vede appena. Laggiù, sotto il pelo dell'acqua, giacciono le navi che Rán ha preso in tanti anni. Le loro stive sono piene d'oro, l'oro che serve a illuminare la sala del banchetto.</p>
+    <p>Sullo scoglio c'è un vecchio gabbiano con un occhio solo, che di relitti se ne intende. «Otto navi, ragazzo mio», gracchia. «Una lunga quattro, due lunghe tre, due lunghe due e tre barchette da una. Le ho contate dall'alto, riga per riga e colonna per colonna. Ma dove stanno di preciso non me lo ricordo. E mai, mai una nave tocca l'altra: Rán le posa sul fondo una per una, ben distanziate, nemmeno di spigolo.»</p>
+  </div>
+  <div class="avviso">In un punto del fondale, lontano dagli scogli, qualcosa luccica più di tutto il resto, come se ti chiamasse.</div>
+
+  <section class="gioco" id="g-relitti">
+    <h2>I relitti sommersi</h2>
+    <p class="regole">Trova le otto navi affondate. I numeri a destra e in basso dicono quante caselle di nave ci sono in quella riga e in quella colonna. Ogni nave è dritta (in orizzontale o in verticale) e nessuna nave tocca un'altra, nemmeno in diagonale. Le caselle bordate di bianco sono già sicure: dove c'è oro c'è un pezzo di nave (non si sa quale), dove c'è ≈ c'è solo acqua.</p>
+    <p class="regole"><strong>Come si gioca:</strong> con «Nave» tocchi una casella per metterci un pezzo di relitto; con «Acqua» la segni ≈ come vuota (serve solo a te). Toccando di nuovo una casella la liberi.</p>
+    <div class="flotta" id="flotta"></div>
+    <div class="modo"><button id="mNave" class="attivo">Nave ■</button><button id="mAcqua">Acqua ≈</button></div>
+    <div class="mare" id="mare"></div>
+    <div class="modo"><button id="daCapoB" class="piccolo">Cancella tutto</button></div>
+  </section>
+
+  <div class="scelte" id="trappola"></div>
+  <div class="scelte indietro"><button id="torna">Torna nella reggia</button></div>
+</main>
+<script>
+  const N = 8;
+  const RIGHE = [4, 1, 0, 1, 3, 2, 3, 3], COLONNE = [3, 0, 1, 3, 1, 4, 1, 4];
+  const FLOTTA = [4, 3, 3, 2, 2, 1, 1, 1];
+  const FISSE = { '2,1': 1, '3,5': 1, '3,6': 2, '7,0': 2 }; // x,y → 1 nave, 2 acqua
+  let g = Array(N * N).fill(0), modo = 1;
+  Object.entries(FISSE).forEach(([k, v]) => { const [x, y] = k.split(',').map(Number); g[y * N + x] = v; });
+  const mare = document.getElementById('mare');
+  const fissa = (x, y) => (x + ',' + y) in FISSE;
+  function costruisci() {
+    let h = '';
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) h += `<button data-x="${x}" data-y="${y}" class="${fissa(x, y) ? 'fisso' : ''}" aria-label="riga ${y + 1}, colonna ${x + 1}"></button>`;
+      h += `<div class="num" id="r${y}">${RIGHE[y]}</div>`;
+    }
+    for (let x = 0; x < N; x++) h += `<div class="num" id="c${x}">${COLONNE[x]}</div>`;
+    mare.innerHTML = h + '<div></div>';
+    mare.querySelectorAll('button').forEach(b => b.onclick = () => tocca(+b.dataset.x, +b.dataset.y));
+  }
+  const nave = (x, y) => x >= 0 && y >= 0 && x < N && y < N && g[y * N + x] === 1;
+  function navi() { // restituisce le lunghezze delle navi, oppure null se c'è una forma non valida
+    const visti = new Set(), lung = [];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (!nave(x, y) || visti.has(x + ',' + y)) continue;
+      const pila = [[x, y]], comp = []; visti.add(x + ',' + y);
+      while (pila.length) {
+        const [a, b] = pila.pop(); comp.push([a, b]);
+        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+          const k = (a + dx) + ',' + (b + dy);
+          if ((dx || dy) && nave(a + dx, b + dy) && !visti.has(k)) { visti.add(k); pila.push([a + dx, b + dy]); }
+        }
+      }
+      const xs = new Set(comp.map(c => c[0])), ys = new Set(comp.map(c => c[1]));
+      if (xs.size > 1 && ys.size > 1) return null; // due navi che si toccano, o una nave storta
+      const lato = xs.size > 1 ? [...xs] : [...ys];
+      if (Math.max(...lato) - Math.min(...lato) + 1 !== comp.length) return null;
+      lung.push(comp.length);
+    }
+    return lung.sort((a, b) => b - a);
+  }
+  function disegna() {
+    mare.querySelectorAll('button').forEach(b => {
+      const v = g[+b.dataset.y * N + +b.dataset.x];
+      b.classList.toggle('n', v === 1); b.classList.toggle('a', v === 2); b.textContent = v === 2 ? '≈' : '';
+    });
+    let conti = true;
+    for (let y = 0; y < N; y++) { const s = [...Array(N).keys()].filter(x => nave(x, y)).length; const e = document.getElementById('r' + y); e.classList.toggle('ok-c', s === RIGHE[y]); e.classList.toggle('troppo', s > RIGHE[y]); conti = conti && s === RIGHE[y]; }
+    for (let x = 0; x < N; x++) { const s = [...Array(N).keys()].filter(y => nave(x, y)).length; const e = document.getElementById('c' + x); e.classList.toggle('ok-c', s === COLONNE[x]); e.classList.toggle('troppo', s > COLONNE[x]); conti = conti && s === COLONNE[x]; }
+    const l = navi();
+    const tipi = [[4, 'una da quattro'], [3, 'due da tre'], [2, 'due da due'], [1, 'tre da una']];
+    document.getElementById('flotta').innerHTML = tipi.map(([n, t]) => `<span>${'<i></i>'.repeat(n)} ${t}</span>`).join('');
+    return conti && l && l.join() === FLOTTA.join();
+  }
+  function salva() { Y.S.scrivi('o_relitti_stato', JSON.stringify(g)); }
+  function tocca(x, y) {
+    if (Y.risolto('relitti') || fissa(x, y)) return;
+    const k = y * N + x; g[k] = g[k] === modo ? 0 : modo; Y.suono('clic'); salva();
+    if (disegna()) vinto();
+  }
+  function vinto() {
+    Y.sigilla('relitti', document.getElementById('g-relitti'), 'Le otto navi sono tutte al loro posto.');
+    document.getElementById('trappola').innerHTML = '';
+    if (!Y.fatto('relitti_rivelati')) {
+      Y.segna('relitti_rivelati');
+      Y.popup('L\'oro dei relitti', '<p>Il gabbiano si tuffa otto volte, una per ogni nave, e otto volte torna su con il becco pieno di monete, anelli, fibbie, tazze d\'oro. Le ammucchia ai tuoi piedi sullo scoglio. «Ecco la luce di Ægir», dice. «Portagliela prima che faccia buio anche qui fuori.»</p>');
+    }
+  }
+  if (Y.stanza({ richiede: () => Y.fatto('traversata') })) {
+    try { const st = JSON.parse(Y.S.leggi('o_relitti_stato') || 'null'); if (Array.isArray(st) && st.length === N * N) g = st; } catch (e) {}
+    costruisci(); disegna();
+    if (Y.risolto('relitti')) Y.sigilla('relitti', document.getElementById('g-relitti'));
+    const mN = document.getElementById('mNave'), mA = document.getElementById('mAcqua');
+    mN.onclick = () => { modo = 1; mN.classList.add('attivo'); mA.classList.remove('attivo'); };
+    mA.onclick = () => { modo = 2; mA.classList.add('attivo'); mN.classList.remove('attivo'); };
+    document.getElementById('daCapoB').onclick = async () => {
+      if (Y.risolto('relitti')) return;
+      if (await Y.popup('', '<p>Cancellare tutte le navi e l\'acqua che hai segnato?</p>', [{ testo: 'Sì, cancella', classe: 'pericolo', valore: 1 }, { testo: 'No', valore: 0 }])) {
+        g = Array(N * N).fill(0); Object.entries(FISSE).forEach(([k, v]) => { const [x, y] = k.split(',').map(Number); g[y * N + x] = v; }); salva(); disegna();
+      }
+    };
+    if (!Y.risolto('relitti')) {
+      const t = document.createElement('button'); t.className = 'pericolo'; t.textContent = 'Tuffati verso il punto del fondale che luccica';
+      t.onclick = () => Y.trappola('luccichio', 'Quello che luccica',
+        '<p>Nuoti verso il basso, sempre più giù, e il luccichio si fa più vicino. Non è oro. Sono due occhi, grandi come scudi, e sotto gli occhi si apre una bocca piena di denti a spirale. Il pesce delle profondità ha imparato da tempo che chi vive in superficie va matto per le cose che brillano.</p>');
+      document.getElementById('trappola').appendChild(t);
+    }
+    document.getElementById('torna').onclick = () => Y.vai('O_Reggia.html');
+  }
+</script>
+</body>
+</html>

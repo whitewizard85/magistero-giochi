@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Reggia di Ægir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Noto+Sans+Runic&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/motore.css?v=4">
+<script src="assets/motore.js?v=4"></script>
+</head>
+<body>
+<style>
+  .porte{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:22px 0}
+  .porte button{min-height:104px; display:flex; flex-direction:column; justify-content:center; border-left-width:4px}
+  .porte .sfida{font-family:"IM Fell English SC",serif; font-size:19px; color:var(--brina); line-height:1.15}
+  .porte .chi{font-size:14.5px; color:var(--ferro); margin-top:4px}
+  .porte .esito{font-size:14px; margin-top:6px; color:var(--aurora); font-weight:600}
+  .porte button.vinta{border-left-color:var(--aurora)}
+  .porte button.buia{opacity:.6}
+  .cantina-porta{border-left-color:var(--brace) !important}
+  @media (max-width:360px){ .porte{grid-template-columns:1fr} }
+</style>
+<main>
+  <header class="iscrizione">
+    <p class="luogo">Via di Vestri · sotto l'isola di Hlésey</p>
+    <h1>La Reggia di Ægir</h1>
+    <div class="rune"></div>
+  </header>
+  <div class="saga">
+    <p>Una scala di pietra bagnata scende dentro l'isola, e poi sotto il mare. Le pareti, a un certo punto, non sono più roccia ma acqua: acqua ferma, verticale, dietro cui passano pesci grandi come barche. In fondo alla scala c'è una sala immensa, e al centro della sala un gigante con la barba fatta di schiuma sta contando panche, e sbaglia, e ricomincia.</p>
+    <p>È Ægir, il signore del mare, quello che prepara la birra per gli dèi. «Stasera vengono tutti», dice, senza nemmeno chiederti chi sei. «Odino, Thor, Freyja, tutti quanti, per il banchetto d'inverno. E guarda qui: la rete di mia moglie è strappata, il mjöð è ancora tutto nel calderone, la sala è al buio e i barili sono giù in cantina, in mezzo all'acqua. Al buio! Nella mia sala non si accende mai il fuoco, sai: qui sotto la luce la fa l'oro. Solo che l'oro ce l'hanno i relitti, là fuori, e qualcuno deve andare a prenderlo.»</p>
+    <p>Accanto a lui, seduta su un trono di corallo, c'è una donna bellissima con le dita lunghe e bianche. Ti sorride in un modo che non ti piace. È Rán, la moglie di Ægir, quella che con la sua rete raccoglie i marinai caduti in mare.</p>
+  </div>
+  <div class="avviso">Su un pilastro qualcuno ha inciso, molto in piccolo, con la punta di un coltello: «Aiuta Ægir quanto vuoi. Ma se Rán ti offre di guardare la sua rete da vicino, guardala da lontano.»</div>
+
+  <div class="porte" id="porte"></div>
+  <div class="scelte" id="altro"></div>
+  <div class="scelte indietro"><button id="torna">Risali sull'isola, dove le onde ti aspettano</button></div>
+</main>
+<script>
+  const SALE = [
+    { g: 'rete',      pag: 'O_Rete.html',     sfida: 'La grotta della rete',   chi: 'la rete strappata di Rán' },
+    { g: 'calderone', pag: 'O_Birreria.html', sfida: 'La birreria',            chi: 'il mjöð da dividere' },
+    { g: 'relitti',   pag: 'O_Scoglio.html',  sfida: 'Lo scoglio dei relitti', chi: 'l\'oro delle navi affondate' },
+    { g: 'lampade',   pag: 'O_SalaOro.html',  sfida: 'La sala d\'oro',          chi: 'la luce per il banchetto', serve: 'relitti' }
+  ];
+  if (Y.stanza({ richiede: () => Y.fatto('traversata') })) {
+    const box = document.getElementById('porte');
+    SALE.forEach(s => {
+      const b = document.createElement('button'); const v = Y.risolto(s.g);
+      const chiusa = s.serve && !Y.risolto(s.serve);
+      if (v) b.classList.add('vinta'); if (chiusa) b.classList.add('buia');
+      b.innerHTML = `<span class="sfida">${s.sfida}</span><span class="chi">${s.chi}</span>${v ? '<span class="esito">✓ fatto</span>' : chiusa ? '<span class="chi">serve l\'oro dei relitti</span>' : ''}`;
+      b.onclick = chiusa
+        ? () => Y.popup('', '<p>Apri la porta e dentro c\'è un buio così fitto che sembra di poterlo toccare. Ægir ti richiama: «Lì dentro senza oro non vedi niente. Prima vai ai relitti.»</p>')
+        : () => Y.vai(s.pag);
+      box.appendChild(b);
+    });
+    const fatti = SALE.filter(s => Y.risolto(s.g)).length;
+    const altro = document.getElementById('altro');
+    const t = document.createElement('button'); t.className = 'cantina-porta';
+    if (fatti === 4) {
+      t.textContent = 'Scendi in cantina con Ægir, a prendere i barili';
+      t.onclick = () => Y.vai('O_Cantina.html');
+    } else {
+      t.innerHTML = `Scendi in cantina a prendere i barili <span class="nota">(lavori finiti: ${fatti} su 4)</span>`;
+      t.onclick = () => Y.popup('', `<p>Ægir ti mette una mano enorme sulla spalla, fredda e bagnata. «I barili sono l'ultima cosa. Prima la sala dev'essere pronta: siamo a ${fatti} lavori su quattro.»</p>`);
+    }
+    altro.appendChild(t);
+    const r = document.createElement('button'); r.className = 'pericolo';
+    r.textContent = 'Accetta l\'invito di Rán, che vuole mostrarti la sua rete da vicino';
+    r.onclick = () => Y.trappola('ran', 'La rete di Rán',
+      '<p>«Vieni», dice Rán, e la sua voce è dolce come l\'acqua tiepida. Ti prende per mano e ti accompagna verso una parete d\'acqua. «Guarda, guarda bene.» Ti chini, e nella parete vedi la rete: dentro ci sono marinai, tanti, che dormono con gli occhi aperti. Fai appena in tempo a pensare che vorresti tornare indietro, quando le sue dita lunghe ti spingono, gentilmente, dentro.</p>');
+    altro.appendChild(r);
+    document.getElementById('torna').onclick = () => Y.vai('O_Onde.html');
+  }
+</script>
+</body>
+</html>

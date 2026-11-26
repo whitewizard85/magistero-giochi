@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Grotta della Rete</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Noto+Sans+Runic&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/motore.css?v=4">
+<script src="assets/motore.js?v=4"></script>
+</head>
+<body>
+<style>
+  .modo{display:flex; gap:8px; justify-content:center; margin:14px 0 6px}
+  .modo button{font-size:15.5px; padding:8px 14px; border-left-width:1px}
+  .modo button.attivo{background:#FFD166; color:#0C1F2C; border-color:#FFFFFF; font-weight:700}
+  .nono{display:grid; grid-template-columns:auto repeat(10,1fr); max-width:440px; margin:10px auto; user-select:none; touch-action:manipulation; gap:0}
+  .nono .cc{display:flex; flex-direction:column; justify-content:flex-end; align-items:center; font:600 13px/1.15 "Spectral",serif; color:#BFE2EE; padding-bottom:4px}
+  .nono .rc{display:flex; justify-content:flex-end; align-items:center; gap:5px; font:600 13px "Spectral",serif; color:#BFE2EE; padding-right:6px; white-space:nowrap}
+  .nono .ok-c{color:#6FF2C6}
+  .nono button{aspect-ratio:1; padding:0 !important; border-radius:0 !important; border:1px solid #2E6886 !important; background:#07141D; color:#FFFFFF; text-align:center; font:700 15px "Spectral",serif}
+  .nono button.p{background:#FFD166; border-color:#FFD166 !important}
+  .nono button.x{color:#5C8AA0}
+  .nono button.b5{border-right:2px solid #BFE2EE !important}
+  .nono button.d5{border-bottom:2px solid #BFE2EE !important}
+</style>
+<main>
+  <header class="iscrizione">
+    <p class="luogo">Via di Vestri · dietro la parete d'acqua</p>
+    <h1>La Grotta della Rete</h1>
+    <div class="rune"></div>
+  </header>
+  <div class="saga">
+    <p>La rete di Rán è stesa ad asciugare su un telaio di ossa di balena, in una grotta dove l'acqua gocciola dal soffitto. È una rete immensa, ma al centro c'è uno squarcio quadrato: un pescecane ci è passato attraverso, dice Ægir, e Rán non gliel'ha ancora perdonata.</p>
+    <p>Lungo i bordi dello squarcio, però, i fili rotti portano ancora appesi dei piccoli contrappesi di piombo, e su ogni contrappeso è inciso un numero. Le reti di Rán non sono reti qualsiasi: ogni maglia annodata disegna qualcosa. Se riannodi le maglie giuste, la rete torna a raccontare quello che raccontava prima.</p>
+  </div>
+  <div class="avviso">Fra le maglie strappate, a metà altezza, è rimasto impigliato un anello d'oro che brilla. È a portata di mano. Proprio a portata di mano.</div>
+
+  <section class="gioco" id="g-rete">
+    <h2>La rete di Rán</h2>
+    <p class="regole">I numeri accanto a ogni riga e sopra ogni colonna dicono quanti nodi consecutivi ci sono in quella linea, nell'ordine (da sinistra a destra, dall'alto in basso). Fra due gruppi di nodi c'è sempre almeno una maglia vuota. Per esempio «3 1» vuol dire: tre nodi di fila, poi almeno un buco, poi un nodo solo.</p>
+    <p class="regole"><strong>Come si gioca:</strong> con «Annoda» tocchi una maglia per riempirla d'oro; con «Buco» la segni con ✕ come sicuramente vuota (serve solo a te). Toccando di nuovo una maglia la liberi. Quando un numero diventa verde, quella linea torna con i nodi.</p>
+    <div class="modo"><button id="mAnnoda" class="attivo">Annoda</button><button id="mBuco">Buco ✕</button></div>
+    <div class="nono" id="nono"></div>
+    <div class="modo"><button id="daCapoR" class="piccolo">Sciogli tutti i nodi</button></div>
+  </section>
+
+  <div class="scelte" id="trappola"></div>
+  <div class="scelte indietro"><button id="torna">Torna nella reggia</button></div>
+</main>
+<script>
+  const RIGHE = [[1],[2],[3],[4],[5,2],[1,2,1,1],[2,1,1],[8],[6],[1,1,1,1]];
+  const COLONNE = [[2,1],[1,2],[2,2],[4,3],[8],[5,2],[3],[2,2],[1,1],[2,1]];
+  const N = 10;
+  let g = Array(N * N).fill(0), modo = 1;
+  const nono = document.getElementById('nono');
+  const gruppi = (arr) => { const o = []; let c = 0; arr.forEach(v => { if (v === 1) c++; else if (c) { o.push(c); c = 0; } }); if (c) o.push(c); return o.length ? o : [0]; };
+  const riga = (r) => g.slice(r * N, r * N + N);
+  const colonna = (c) => [...Array(N).keys()].map(r => g[r * N + c]);
+  const uguali = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+  function costruisci() {
+    let h = '<div></div>';
+    COLONNE.forEach((c, j) => h += `<div class="cc" id="cc${j}">${c.join('<br>')}</div>`);
+    for (let r = 0; r < N; r++) {
+      h += `<div class="rc" id="rc${r}">${RIGHE[r].join(' ')}</div>`;
+      for (let c = 0; c < N; c++) h += `<button data-k="${r * N + c}" class="${c === 4 ? 'b5' : ''} ${r === 4 ? 'd5' : ''}" aria-label="riga ${r + 1}, colonna ${c + 1}"></button>`;
+    }
+    nono.innerHTML = h;
+    nono.querySelectorAll('button').forEach(b => b.onclick = () => tocca(+b.dataset.k));
+  }
+  function disegna() {
+    nono.querySelectorAll('button').forEach(b => {
+      const v = g[+b.dataset.k]; b.classList.toggle('p', v === 1); b.classList.toggle('x', v === 2); b.textContent = v === 2 ? '✕' : '';
+    });
+    let tutto = true;
+    for (let r = 0; r < N; r++) { const ok = uguali(gruppi(riga(r)), RIGHE[r]); document.getElementById('rc' + r).classList.toggle('ok-c', ok); tutto = tutto && ok; }
+    for (let c = 0; c < N; c++) { const ok = uguali(gruppi(colonna(c)), COLONNE[c]); document.getElementById('cc' + c).classList.toggle('ok-c', ok); tutto = tutto && ok; }
+    return tutto;
+  }
+  function salva() { Y.S.scrivi('o_rete_stato', JSON.stringify(g)); }
+  function tocca(k) {
+    if (Y.risolto('rete')) return;
+    g[k] = g[k] === modo ? 0 : modo; Y.suono('clic'); salva();
+    if (disegna()) vinto();
+  }
+  function vinto() {
+    Y.sigilla('rete', document.getElementById('g-rete'), 'La rete racconta di nuovo la sua storia: una nave.');
+    document.getElementById('trappola').innerHTML = '';
+    if (!Y.fatto('rete_rivelata')) {
+      Y.segna('rete_rivelata');
+      Y.popup('La nave nella rete', '<p>Appena stringi l\'ultimo nodo, la rete si tende da sola sul telaio e i nodi d\'oro si accendono: disegnano una nave con la vela gonfia, sopra le onde. Rán arriva senza far rumore, la guarda a lungo e per la prima volta il suo sorriso sembra sincero. «È la prima nave che ho preso», dice. «Non l\'ho mai restituita.»</p>');
+    }
+  }
+  if (Y.stanza({ richiede: () => Y.fatto('traversata') })) {
+    try { const st = JSON.parse(Y.S.leggi('o_rete_stato') || 'null'); if (Array.isArray(st) && st.length === N * N) g = st; } catch (e) {}
+    costruisci(); disegna();
+    if (Y.risolto('rete')) Y.sigilla('rete', document.getElementById('g-rete'));
+    const mA = document.getElementById('mAnnoda'), mB = document.getElementById('mBuco');
+    mA.onclick = () => { modo = 1; mA.classList.add('attivo'); mB.classList.remove('attivo'); };
+    mB.onclick = () => { modo = 2; mB.classList.add('attivo'); mA.classList.remove('attivo'); };
+    document.getElementById('daCapoR').onclick = async () => {
+      if (Y.risolto('rete')) return;
+      if (await Y.popup('', '<p>Sciogliere tutti i nodi che hai fatto?</p>', [{ testo: 'Sì, sciogli tutto', classe: 'pericolo', valore: 1 }, { testo: 'No', valore: 0 }])) { g = Array(N * N).fill(0); salva(); disegna(); }
+    };
+    if (!Y.risolto('rete')) {
+      const t = document.createElement('button'); t.className = 'pericolo'; t.textContent = 'Infila la mano fra le maglie e prendi l\'anello d\'oro impigliato';
+      t.onclick = () => Y.trappola('anello_rete', 'L\'anello impigliato',
+        '<p>Le dita arrivano all\'anello, lo toccano. E la rete si stringe. Non di colpo: piano, con pazienza, una maglia alla volta, intorno al polso, poi al gomito, poi alla spalla. La rete di Rán non lascia mai andare quello che ha preso, e adesso ha preso te.</p>');
+      document.getElementById('trappola').appendChild(t);
+    }
+    document.getElementById('torna').onclick = () => Y.vai('O_Reggia.html');
+  }
+</script>
+</body>
+</html>

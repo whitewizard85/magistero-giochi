@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Le Nove Onde</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Noto+Sans+Runic&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/motore.css?v=4">
+<script src="assets/motore.js?v=4"></script>
+</head>
+<body>
+<main>
+  <header class="iscrizione">
+    <p class="luogo">Via di Vestri · in mare aperto</p>
+    <h1>Le Nove Onde</h1>
+    <div class="rune"></div>
+  </header>
+  <div class="saga">
+    <p>La nave dorata corre verso ovest senza che nessuno la remi. Njörðr sta a prua con una mano sul legno, come si accarezza un cavallo. Dopo un po' la terra sparisce dietro di voi, e intorno resta solo acqua grigia.</p>
+    <p>Poi il mare si alza. Arrivano onde lunghe, alte come case, e su ognuna, se guardi bene, c'è il profilo di una ragazza con i capelli sciolti nella schiuma. «Le nove figlie di Ægir», dice Njörðr a bassa voce. «Si offrono di portarci all'isola. Ma solo una ci porta davvero: le altre giocano, e quando giocano con una nave la nave non torna.»</p>
+    <p>Ti fa segno di avvicinarti e ti parla all'orecchio, perché le onde non sentano. «Lascia stare quella che ha i capelli rossi: sono rossi del sangue dei marinai. Lascia stare quella che porta il gelo. E diffida di quella che sale, sale e non scende mai. Segui quella attraverso cui si vede il cielo.»</p>
+  </div>
+  <div class="avviso">Tre onde si avvicinano alla nave, una dopo l'altra. Njörðr toglie la mano dalla prua: tocca a te scegliere.</div>
+  <div class="scelte" id="scelte"></div>
+  <div class="scelte indietro"><button id="torna">Fatti riportare sulla spiaggia di Nóatún</button></div>
+</main>
+<script>
+  if (Y.stanza({ richiede: () => Y.fatto('porto_aperto') })) {
+    const sc = document.getElementById('scelte');
+    const ONDE = [
+      { t: 'Segui l\'onda che si gonfia sempre di più, verde e altissima, e sembra voler arrivare fin sopra le nuvole', f: () => Y.trappola('hefring', 'Hefring, quella che si alza',
+        '<p>L\'onda vi solleva, e continua a sollevarvi. Più su, ancora più su. La nave è così in alto che vedi le isole sotto di te come sassolini. Poi l\'onda, semplicemente, smette di esserci, e la nave dorata resta per un istante appesa nel vuoto, prima di cominciare a cadere.</p>') },
+      { t: 'Segui l\'onda così limpida che, guardandoci attraverso, si vedono le nuvole e il cielo', f: () => { Y.segna('traversata'); Y.suono('premio'); Y.popup('Himinglæva', '<p>L\'onda trasparente prende la nave sulla schiena con delicatezza, come si prende un gattino. Attraverso l\'acqua vedi il cielo che scorre, e per un po\' non capisci più se state navigando o volando. Quando l\'onda vi posa giù, la chiglia tocca la sabbia di un\'isola piccola e scura. «Hlésey», dice Njörðr. «La casa di Ægir è sotto di noi.»</p>').then(() => Y.vai('O_Reggia.html')); } },
+      { t: 'Segui l\'onda dalla cresta rossa come un tramonto, che corre più veloce di tutte le altre', f: () => Y.trappola('bloduga', 'Blóðughadda, dai capelli di sangue',
+        '<p>Corre davvero più veloce di tutte. Corre così veloce che la nave sobbalza, sbanda, si piega su un fianco. La cresta rossa ti passa sopra la testa e ha un sapore di ferro. Ridono, le figlie di Ægir, mentre l\'acqua ti chiude la bocca.</p>') },
+      { t: 'Segui l\'onda scura e lenta che lascia ghiaccio sul legno dove tocca la nave', f: () => Y.trappola('kolga', 'Kólga, l\'onda fredda',
+        '<p>L\'onda è lenta, e sembra tranquilla. Ma dove tocca la nave, il legno si copre di brina. Poi di ghiaccio. Poi ti accorgi che anche le tue dita sono bianche, e che non riesci più a staccarle dal parapetto.</p>') }
+    ];
+    if (Y.fatto('traversata')) {
+      const b = document.createElement('button'); b.textContent = 'Torna da Himinglæva: ti riporta a Hlésey';
+      b.onclick = () => Y.vai('O_Reggia.html'); sc.appendChild(b);
+    } else ONDE.forEach(o => { const b = document.createElement('button'); b.textContent = o.t; b.onclick = o.f; sc.appendChild(b); });
+    document.getElementById('torna').onclick = () => Y.vai('O_Spiaggia.html');
+  }
+</script>
+</body>
+</html>

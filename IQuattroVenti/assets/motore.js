@@ -4,6 +4,7 @@
    Via I (Norðri): chiavi "yg_n_*" (pagine N_*.html).
    Via II (Austri): chiavi "yg_e_*" (pagine E_*.html).
    Via III (Suðri): chiavi "yg_s_*" (pagine S_*.html).
+   Via IV (Vestri): chiavi "yg_o_*" (pagine O_*.html).
 
    TRAPPOLE: chi cade in una trappola NON perde nulla.
    Va nella Casa di Eir (infermeria) e, appena guarito,
@@ -17,9 +18,9 @@ const Y = (() => {
     nord:  { aperta: true,  nome: 'La Via di Norðri',  vento: 'Nord',  pagina: 'N_Cancello.html', avviso: '' },
     est:   { aperta: true,  nome: 'La Via di Austri',  vento: 'Est',   pagina: 'E_Fiume.html',    avviso: '' },
     sud:   { aperta: true,  nome: 'La Via di Suðri',   vento: 'Sud',   pagina: 'S_Cenere.html',   avviso: '' },
-    ovest: { aperta: false, nome: 'La Via di Vestri',  vento: 'Ovest', pagina: '',                avviso: 'Il vento dell\'Ovest dorme ancora. Si sveglierà la prossima settimana.' }
+    ovest: { aperta: true,  nome: 'La Via di Vestri',  vento: 'Ovest', pagina: 'O_Spiaggia.html', avviso: '' }
   };
-  const VERSIONE = '1';
+  const VERSIONE = '2';
 
   /* ---------- stato ---------- */
   const P = 'yg_';
@@ -109,11 +110,25 @@ const Y = (() => {
       ordine: ['cenere', 'mantice', 'draupnir', 'torce', 'braci', 'giudizio'],
       oggetti: {},
       ordineOgg: []
+    },
+    o: {
+      nome: 'La Via di Vestri', prima: 'O_Spiaggia.html', infermeria: 'O_Infermeria.html',
+      giochi: {
+        porto:     { nome: 'Il porto affollato',      stanza: 'La Spiaggia di Nóatún',      runa: 'ᛟ', lettera: 'O' },
+        rete:      { nome: 'La rete di Rán',          stanza: 'La Grotta della Rete',       runa: 'ᚲ', lettera: 'C' },
+        calderone: { nome: 'Il mjöð diviso',          stanza: 'La Birreria di Ægir',        runa: 'ᛖ', lettera: 'E' },
+        relitti:   { nome: 'I relitti sommersi',      stanza: 'Lo Scoglio dei Relitti',     runa: 'ᚨ', lettera: 'A' },
+        lampade:   { nome: 'L\'oro che fa luce',       stanza: 'La Sala d\'Oro',             runa: 'ᚾ', lettera: 'N' },
+        barili:    { nome: 'I barili del banchetto',  stanza: 'La Cantina Sommersa',        runa: 'ᛟ', lettera: 'O' }
+      },
+      ordine: ['porto', 'rete', 'calderone', 'relitti', 'lampade', 'barili'],
+      oggetti: {},
+      ordineOgg: []
     }
   };
   const VIA_DI_GIOCO = {};
   Object.entries(DATI).forEach(([v, d]) => Object.keys(d.giochi).forEach(g => VIA_DI_GIOCO[g] = v));
-  const via = () => /^E_/.test(pagina()) ? 'e' : /^S_/.test(pagina()) ? 's' : 'n';
+  const via = () => /^E_/.test(pagina()) ? 'e' : /^S_/.test(pagina()) ? 's' : /^O_/.test(pagina()) ? 'o' : 'n';
   const D = () => DATI[via()];
   const giocoDi = (g) => DATI[VIA_DI_GIOCO[g]].giochi[g];
 

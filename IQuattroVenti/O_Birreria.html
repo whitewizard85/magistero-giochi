@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Birreria di Ægir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Noto+Sans+Runic&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/motore.css?v=4">
+<script src="assets/motore.js?v=4"></script>
+</head>
+<body>
+<style>
+  .vasi{display:flex; justify-content:center; align-items:flex-end; gap:16px; margin:18px 0 8px}
+  .vaso{display:flex; flex-direction:column; align-items:center; background:none !important; border:0 !important; padding:6px !important; border-radius:8px !important; cursor:pointer}
+  .vaso .corpo{position:relative; width:74px; border:3px solid #BFE2EE; border-top-width:1px; border-radius:6px 6px 14px 14px; background:#07141D; overflow:hidden}
+  .vaso .liquido{position:absolute; left:0; right:0; bottom:0; background:linear-gradient(#FFE08A,#E0A93A); transition:height .35s}
+  .vaso .nome-v{font-family:"IM Fell English SC",serif; font-size:17px; color:#FFFFFF; margin-top:6px}
+  .vaso .quanto{font-size:15px; color:#BFE2EE}
+  .vaso.scelto .corpo{border-color:#FFD166; box-shadow:0 0 0 3px rgba(255,209,102,.35)}
+  .vaso.meta-v .corpo{border-color:#6FF2C6}
+  .comandi-v{display:flex; gap:8px; justify-content:center; flex-wrap:wrap}
+</style>
+<main>
+  <header class="iscrizione">
+    <p class="luogo">Via di Vestri · dove si fa la birra degli dèi</p>
+    <h1>La Birreria di Ægir</h1>
+    <div class="rune"></div>
+  </header>
+  <div class="saga">
+    <p>La birreria è una caverna che profuma di miele, di orzo e di mare. Al centro, sopra una pietra vulcanica che scalda senza fiamma, fuma un calderone di ferro largo come un carro: è pieno fino all'orlo di mjöð, l'idromele degli dèi.</p>
+    <p>«Gli dèi siedono a due tavole», spiega Ægir, «e se una tavola riceve un sorso più dell'altra, stanotte finisce in rissa. L'ultima volta Thor ha rovesciato le panche.» Ti indica tre recipienti: il calderone, che tiene sedici misure ed è pieno; un barile da nove misure e un corno da sette, vuoti. Nessuno dei tre ha tacche per misurare. «Metà nel calderone e metà nel barile. Otto e otto. E non una goccia per terra.»</p>
+  </div>
+  <div class="avviso">Il mjöð ha un profumo così buono che fa venire le lacrime agli occhi. Sul bordo del calderone c'è un mestolo, appoggiato lì come un invito.</div>
+
+  <section class="gioco" id="g-calderone">
+    <h2>Il mjöð diviso</h2>
+    <p class="regole">Puoi versare il mjöð da un recipiente all'altro, ma senza tacche non puoi misurare a occhio: ogni volta che versi, versi finché il recipiente da cui versi non si svuota oppure finché quello in cui versi non è pieno fino all'orlo. Non si butta niente e non si aggiunge niente. Alla fine ci devono essere <strong>8 misure nel calderone e 8 nel barile</strong> (il corno resterà vuoto).</p>
+    <p class="regole"><strong>Come si gioca:</strong> tocca il recipiente da cui vuoi versare, poi quello in cui vuoi versare.</p>
+    <div class="vasi" id="vasi"></div>
+    <p class="nota" id="statoV" style="text-align:center">Travasi: 0</p>
+    <div class="comandi-v"><button id="annullaV" class="piccolo">Annulla il travaso</button><button id="daCapoV" class="piccolo">Rimetti tutto nel calderone</button></div>
+  </section>
+
+  <div class="scelte" id="trappola"></div>
+  <div class="scelte indietro"><button id="torna">Torna nella reggia</button></div>
+</main>
+<script>
+  const CAP = [16, 9, 7], NOMI = ['Calderone', 'Barile', 'Corno'], U = 9; // px per misura
+  let liv = [16, 0, 0], scelto = null, storia = [];
+  const box = document.getElementById('vasi');
+  function disegna() {
+    box.innerHTML = CAP.map((c, i) => `<button class="vaso ${scelto === i ? 'scelto' : ''} ${scelto !== null && scelto !== i && liv[scelto] > 0 && liv[i] < c ? 'meta-v' : ''}" data-i="${i}" aria-label="${NOMI[i]}: ${liv[i]} misure su ${c}">
+      <div class="corpo" style="height:${c * U + 4}px; --u:${U}px; ${i === 0 ? 'width:96px' : i === 2 ? 'width:52px' : ''}"><div class="liquido" style="height:${liv[i] * U}px"></div></div>
+      <span class="nome-v">${NOMI[i]}</span><span class="quanto">${liv[i]} / ${c}</span></button>`).join('');
+    box.querySelectorAll('.vaso').forEach(b => b.onclick = () => tocca(+b.dataset.i));
+    document.getElementById('statoV').textContent = `Travasi: ${storia.length}`;
+  }
+  function salva() { Y.S.scrivi('o_calderone_stato', JSON.stringify({ l: liv, s: storia })); }
+  function tocca(i) {
+    if (Y.risolto('calderone')) return;
+    if (scelto === null) { if (liv[i] === 0) { Y.suono('no'); return; } scelto = i; Y.suono('clic'); return disegna(); }
+    if (scelto === i) { scelto = null; return disegna(); }
+    const a = Math.min(liv[scelto], CAP[i] - liv[i]);
+    if (a === 0) { Y.suono('no'); scelto = null; return disegna(); }
+    storia.push(liv.slice()); liv[scelto] -= a; liv[i] += a; scelto = null; Y.suono('clic'); salva(); disegna();
+    if (liv[0] === 8 && liv[1] === 8) vinto(true);
+  }
+  function vinto(ora) {
+    Y.sigilla('calderone', document.getElementById('g-calderone'), `Otto misure e otto${ora ? ', in ' + storia.length + ' travasi' : ''}.`);
+    document.getElementById('trappola').innerHTML = '';
+  }
+  if (Y.stanza({ richiede: () => Y.fatto('traversata') })) {
+    try { const st = JSON.parse(Y.S.leggi('o_calderone_stato') || 'null'); if (st && st.l) { liv = st.l; storia = st.s || []; } } catch (e) {}
+    if (Y.risolto('calderone')) liv = [8, 8, 0];
+    disegna();
+    if (Y.risolto('calderone')) vinto(false);
+    document.getElementById('annullaV').onclick = () => { if (Y.risolto('calderone') || !storia.length) return; liv = storia.pop(); scelto = null; salva(); disegna(); };
+    document.getElementById('daCapoV').onclick = () => { if (Y.risolto('calderone')) return; liv = [16, 0, 0]; storia = []; scelto = null; salva(); disegna(); };
+    if (!Y.risolto('calderone')) {
+      const t = document.createElement('button'); t.className = 'pericolo'; t.textContent = 'Prendi il mestolo e assaggia il mjöð, solo un sorso';
+      t.onclick = () => Y.trappola('mjod', 'Un sorso solo',
+        '<p>È dolce, caldo, e sa di estate. Il secondo sorso sa di canzoni. Al terzo sorso stai cantando anche tu, a voce altissima, una canzone che non conosci, e ti metti a ballare intorno al calderone. Al quarto inciampi nel corno da sette misure. L\'ultima cosa che vedi, mentre cadi all\'indietro, è la faccia di Ægir, che non ride per niente.</p>');
+      document.getElementById('trappola').appendChild(t);
+    }
+    document.getElementById('torna').onclick = () => Y.vai('O_Reggia.html');
+  }
+</script>
+</body>
+</html>

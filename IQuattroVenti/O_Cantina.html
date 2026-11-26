@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Cantina Sommersa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Noto+Sans+Runic&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/motore.css?v=4">
+<script src="assets/motore.js?v=4"></script>
+</head>
+<body>
+<style>
+  .cantina{display:grid; grid-template-columns:repeat(8,1fr); max-width:400px; margin:14px auto 8px; border-radius:6px; overflow:hidden; user-select:none; touch-action:none; background:#07141D}
+  .cantina div{aspect-ratio:1; position:relative}
+  .cantina .muro{background:#3A4D5A; box-shadow:inset 0 0 0 1px #2B3B46, inset 0 -3px 0 rgba(0,0,0,.3)}
+  .cantina .pav{background:#0F3D57; box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+  .cantina .meta::before{content:"ᛟ"; position:absolute; inset:12%; border:2px dashed #FFD166; border-radius:50%; display:flex; align-items:center; justify-content:center; font:16px "Noto Sans Runic",sans-serif; color:#FFD166}
+  .cantina .barile::after{content:""; position:absolute; inset:9%; border-radius:30%; background:
+      linear-gradient(90deg, transparent 22%, #3B2412 22% 30%, transparent 30% 70%, #3B2412 70% 78%, transparent 78%), #A9733F;
+      border:2px solid #F2D7B0; box-shadow:0 3px 0 rgba(0,0,0,.4)}
+  .cantina .meta.barile::after{background:linear-gradient(90deg, transparent 22%, #7A5410 22% 30%, transparent 30% 70%, #7A5410 70% 78%, transparent 78%), #FFD166; border-color:#FFFFFF}
+  .cantina .meta.barile::before{display:none}
+  .cantina .tu::after{content:""; position:absolute; inset:22%; border-radius:50%; background:#6FF2C6; border:3px solid #FFFFFF; box-shadow:0 0 10px rgba(111,242,198,.6)}
+  .croce{display:grid; grid-template-columns:repeat(3,58px); grid-template-rows:repeat(2,52px); gap:6px; justify-content:center; margin:10px 0}
+  .croce button{padding:0 !important; text-align:center; font-size:22px; border-left-width:1px}
+  .croce .su{grid-column:2; grid-row:1} .croce .sx{grid-column:1; grid-row:2} .croce .giu{grid-column:2; grid-row:2} .croce .dx{grid-column:3; grid-row:2}
+  .comandi-c{display:flex; gap:8px; justify-content:center; flex-wrap:wrap}
+</style>
+<main>
+  <header class="iscrizione">
+    <p class="luogo">Via di Vestri · sotto la reggia</p>
+    <h1>La Cantina Sommersa</h1>
+    <div class="rune"></div>
+  </header>
+  <div class="saga">
+    <p>La cantina di Ægir è sotto la reggia, e quindi sotto il mare due volte. L'acqua ci arriva alle caviglie e si muove piano, avanti e indietro, come se la cantina respirasse. Fra i pilastri di pietra ci sono quattro barili di birra, grossi e pesanti, rotolati chissà come negli angoli sbagliati.</p>
+    <p>In un angolo della cantina, sul pavimento, ci sono quattro botole rotonde segnate con la runa ᛟ: da lì le figlie di Ægir tirano su i barili con le funi, fino alla sala del banchetto. «Un barile su ogni botola», dice Ægir. «Io qui non ci entro, sono troppo grosso. E bada: i barili si spingono soltanto, non si tirano. Se ne incastri uno contro un muro, rimane lì fino alla fine del mondo.»</p>
+    <p>Sopra le vostre teste, attraverso il soffitto, si sentono già le voci degli dèi che arrivano.</p>
+  </div>
+  <div class="avviso">Ægir, prima di andare, ti guarda serio: «Questa è la prova più difficile di tutta la reggia. Pensa prima di spingere: un barile messo male blocca tutti gli altri. Prenditi tutto il tempo che vuoi, la cantina aspetta.»</div>
+
+  <section class="gioco" id="g-barili">
+    <h2>I barili del banchetto</h2>
+    <p class="regole">Porta <strong>un barile su ciascuna delle quattro botole</strong> ᛟ. Ti muovi di una casella alla volta in orizzontale o in verticale. Se cammini contro un barile e dietro c'è spazio libero, lo spingi di una casella; non puoi spingere due barili insieme né spingerne uno contro un muro, e non puoi mai tirarli.</p>
+    <p class="regole"><strong>Come si gioca:</strong> usa le frecce qui sotto, oppure trascina il dito sulla cantina nella direzione in cui vuoi andare (da tastiera: i tasti freccia). Puoi annullare quante mosse vuoi, una alla volta, e il gioco ricorda a che punto eri anche se chiudi la pagina.</p>
+    <div class="cantina" id="cantina"></div>
+    <div class="croce"><button class="su" data-d="0,-1" aria-label="su">▲</button><button class="sx" data-d="-1,0" aria-label="sinistra">◀</button><button class="giu" data-d="0,1" aria-label="giù">▼</button><button class="dx" data-d="1,0" aria-label="destra">▶</button></div>
+    <p class="nota" id="statoC" style="text-align:center">Passi: 0 · spinte: 0 · barili sulle botole: 0 su 4</p>
+    <div class="comandi-c"><button id="annullaC" class="piccolo">Annulla la mossa</button><button id="daCapoC" class="piccolo">Rimetti i barili al loro posto</button></div>
+  </section>
+
+  <div class="scelte" id="uscite"></div>
+  <div class="scelte indietro"><button id="torna">Torna nella reggia</button></div>
+</main>
+<script>
+  const MAPPA = [
+    '########',
+    '#@##  ##',
+    '# $    #',
+    '# $##  #',
+    '##   $ #',
+    '##$ . .#',
+    '#   .. #',
+    '########'
+  ];
+  const W = 8, H = 8, MURI = new Set(), METE = new Set(); let BARILI0 = [], TU0 = null;
+  MAPPA.forEach((r, y) => [...r].forEach((c, x) => {
+    const k = x + ',' + y;
+    if (c === '#') MURI.add(k); if ('.*+'.includes(c)) METE.add(k);
+    if ('$*'.includes(c)) BARILI0.push(k); if ('@+'.includes(c)) TU0 = k;
+  }));
+  let barili, tu, storia, passi, spinte;
+  const box = document.getElementById('cantina');
+  function disegna() {
+    let h = '';
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const k = x + ',' + y;
+      h += `<div class="${MURI.has(k) ? 'muro' : 'pav'} ${METE.has(k) ? 'meta' : ''} ${barili.has(k) ? 'barile' : ''} ${tu === k ? 'tu' : ''}"></div>`;
+    }
+    box.innerHTML = h;
+    const su = [...barili].filter(k => METE.has(k)).length;
+    document.getElementById('statoC').textContent = `Passi: ${passi} · spinte: ${spinte} · barili sulle botole: ${su} su 4`;
+    return su === 4;
+  }
+  function salva() { Y.S.scrivi('o_barili_stato', JSON.stringify({ b: [...barili], t: tu, s: storia, p: passi, q: spinte })); }
+  function nuovo() { barili = new Set(BARILI0); tu = TU0; storia = ''; passi = 0; spinte = 0; }
+  const LETTERE = { '1,0': 'r', '-1,0': 'l', '0,1': 'd', '0,-1': 'u' };
+  function muovi(dx, dy) {
+    if (Y.risolto('barili')) return;
+    const [x, y] = tu.split(',').map(Number), n = (x + dx) + ',' + (y + dy), o = (x + 2 * dx) + ',' + (y + 2 * dy);
+    if (MURI.has(n)) return;
+    let l = LETTERE[dx + ',' + dy];
+    if (barili.has(n)) {
+      if (MURI.has(o) || barili.has(o)) { Y.suono('no'); return; }
+      barili.delete(n); barili.add(o); l = l.toUpperCase(); spinte++;
+    }
+    tu = n; passi++; storia += l; Y.suono('clic'); salva();
+    if (disegna()) vinto();
+  }
+  function annulla() {
+    if (Y.risolto('barili') || !storia.length) return;
+    const l = storia.slice(-1); storia = storia.slice(0, -1);
+    const [dx, dy] = Object.entries(LETTERE).find(([, v]) => v === l.toLowerCase())[0].split(',').map(Number);
+    const [x, y] = tu.split(',').map(Number), prima = (x - dx) + ',' + (y - dy);
+    if (l !== l.toLowerCase()) { const b = (x + dx) + ',' + (y + dy); barili.delete(b); barili.add(tu); spinte--; }
+    tu = prima; passi--; salva(); disegna();
+  }
+  function vinto() {
+    Y.sigilla('barili', document.getElementById('g-barili'), `Quattro barili su quattro botole, in ${passi} passi e ${spinte} spinte.`);
+    Y.segna('barili'); uscite();
+    if (!Y.fatto('barili_rivelati')) {
+      Y.segna('barili_rivelati');
+      Y.popup('Il banchetto', '<p>Le funi scendono dalle botole, si tendono, e i quattro barili salgono uno dopo l\'altro verso la sala. Dall\'alto arriva un boato: è Thor che ha visto la birra. Ægir si affaccia da una botola, con la barba che gocciola schiuma, e ti tende la mano per tirarti su. «Nessuno ci era mai riuscito», dice, quasi offeso. «Nessuno. Va\', prima che gli dèi ti chiedano chi sei: Himinglæva ti porta da Vestri.»</p>');
+    }
+  }
+  function uscite() {
+    const u = document.getElementById('uscite'); u.innerHTML = '';
+    if (Y.risolto('barili')) {
+      const b = document.createElement('button'); b.textContent = 'Lasciati portare da Himinglæva verso ovest, fino alla fine del mare';
+      b.onclick = () => Y.vai('O_Confine.html'); u.appendChild(b);
+    } else {
+      const t = document.createElement('button'); t.className = 'pericolo'; t.textContent = 'Apri la spina di un barile per svuotarlo un po\' e renderlo più leggero';
+      t.onclick = () => Y.trappola('spina', 'La spina',
+        '<p>La spina salta via come un tappo, e la birra di Ægir esce con un getto che ti colpisce in pieno petto. Non si ferma più: il barile sembra non finire mai, la cantina si riempie di schiuma, la schiuma ti arriva alle ginocchia, poi alla vita, poi al mento. Sopra la tua testa, qualcuno grida che la birra sta finendo.</p>');
+      u.appendChild(t);
+    }
+  }
+  if (Y.stanza({ richiede: () => ['rete', 'calderone', 'relitti', 'lampade'].every(Y.risolto) })) {
+    nuovo();
+    try { const st = JSON.parse(Y.S.leggi('o_barili_stato') || 'null'); if (st && st.b && st.b.length === 4) { barili = new Set(st.b); tu = st.t; storia = st.s || ''; passi = st.p || 0; spinte = st.q || 0; } } catch (e) {}
+    if (Y.risolto('barili')) { barili = new Set(METE); disegna(); Y.sigilla('barili', document.getElementById('g-barili')); }
+    else disegna();
+    uscite();
+    document.querySelectorAll('.croce button').forEach(b => b.onclick = () => { const [dx, dy] = b.dataset.d.split(',').map(Number); muovi(dx, dy); });
+    document.addEventListener('keydown', (e) => {
+      const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+      if (d && !document.querySelector('.velo')) { e.preventDefault(); muovi(...d); }
+      if ((e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') && !document.querySelector('.velo')) annulla();
+    });
+    let t0 = null;
+    box.addEventListener('pointerdown', (e) => { t0 = [e.clientX, e.clientY]; box.setPointerCapture(e.pointerId); });
+    box.addEventListener('pointerup', (e) => {
+      if (!t0) return; const dx = e.clientX - t0[0], dy = e.clientY - t0[1]; t0 = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+      if (Math.abs(dx) > Math.abs(dy)) muovi(Math.sign(dx), 0); else muovi(0, Math.sign(dy));
+    });
+    document.getElementById('annullaC').onclick = annulla;
+    document.getElementById('daCapoC').onclick = async () => {
+      if (Y.risolto('barili')) return;
+      if (await Y.popup('', '<p>Rimettere tutti i barili dov\'erano all\'inizio? Le mosse fatte finora andranno perse.</p>', [{ testo: 'Sì, ricomincia', classe: 'pericolo', valore: 1 }, { testo: 'No', valore: 0 }])) { nuovo(); salva(); disegna(); }
+    };
+    document.getElementById('torna').onclick = () => Y.vai('O_Reggia.html');
+  }
+</script>
+</body>
+</html>

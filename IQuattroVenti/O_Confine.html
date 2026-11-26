@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Il Confine dell'Ovest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Noto+Sans+Runic&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/motore.css?v=4">
+<script src="assets/motore.js?v=4"></script>
+</head>
+<body>
+<style>
+  .tavoletta{font-family:"Noto Sans Runic",sans-serif; font-size:40px; letter-spacing:.35em; color:var(--brina); text-align:center; margin:18px 0; padding:14px 0; border-top:1px solid var(--ardesia-3); border-bottom:1px solid var(--ardesia-3)}
+  table.codici{width:100%; border-collapse:collapse; margin:14px 0; font-size:16px}
+  table.codici td{padding:7px 4px; border-bottom:1px solid var(--ardesia-3); vertical-align:top}
+  table.codici td.codice{font-family:"Spectral",serif; font-weight:700; color:var(--brina); white-space:nowrap; text-align:right; letter-spacing:.06em}
+  .pergamena{margin-top:22px; padding:18px 16px; background:var(--fondo-gioco); border:1px solid var(--aurora); border-radius:6px}
+</style>
+<main>
+  <header class="iscrizione">
+    <p class="luogo">Via di Vestri · l'ultimo passo</p>
+    <h1>Il Confine dell'Ovest</h1>
+    <div class="rune"></div>
+  </header>
+  <div class="saga">
+    <p>Quando gli dèi cominciano ad arrivare nella sala d'oro, ridendo e scrollandosi l'acqua dai mantelli, Himinglæva ti riprende sulla schiena e ti porta via, sempre più a ovest, dove non arriva nessuna nave. Il mare diventa liscio come uno specchio. Il cielo si abbassa, e si abbassa ancora, finché ti accorgi che davanti a te il mare e il cielo si toccano davvero.</p>
+    <p>Proprio lì, dove si toccano, c'è un nano seduto su uno scoglio, con l'acqua fino alle ginocchia. Ha la barba piena di sale e regge sulle spalle l'angolo occidentale del cielo, che lì è grigio e azzurro come una conchiglia.</p>
+    <p>«Vestri», dice, e la sua voce è come la risacca. «Sono l'ultimo dei quattro, e il più paziente: aspetto da quando è stato fatto il mondo. Hai inciso sei rune: leggimele. E dimmi che cosa porta il vento dell'ovest, la cosa che circonda tutta la terra e da cui non si torna indietro uguali.»</p>
+  </div>
+  <div class="tavoletta" id="tavoletta"></div>
+  <p class="nota">Ricorda: sotto il nome di ogni luogo che hai attraversato, le stesse lettere sono scritte in rune.</p>
+  <div id="domanda">
+    <p><input type="text" id="risposta" maxlength="20" placeholder="Ciò che porta il vento dell'ovest" autocomplete="off"></p>
+    <div class="scelte" style="margin:10px 0 0"><button id="rispondi">Rispondi a Vestri</button></div>
+  </div>
+  <div class="pergamena" id="pergamena" hidden></div>
+  <div class="scelte indietro"><button id="radici">Torna alle radici del frassino</button></div>
+</main>
+<script>
+  const H_PAROLA = '2aqiogujm5k';
+  function finale() {
+    document.getElementById('domanda').hidden = true;
+    const righe = Y.ORDINE.map(g => `<tr><td>${Y.GIOCHI[g].nome}<br><span class="nota">${Y.GIOCHI[g].stanza}</span></td><td class="codice">${Y.codice(g)}</td></tr>`).join('');
+    const cadute = parseInt(Y.S.leggi('o_cadute') || '0', 10) || 0;
+    const tutte = ['n', 'e', 's', 'o'].every(v => Y.S.leggi(v + '_fine') === '1');
+    const p = document.getElementById('pergamena'); p.hidden = false;
+    p.innerHTML = `<p>«Oceano», ripete Vestri, e intorno a voi il mare, per un attimo, smette di muoversi, come se stesse ascoltando. «Il grande mare che gira intorno a Miðgarðr. Ci dorme dentro il serpente che si morde la coda, e un giorno si sveglierà. Ma non oggi.»</p>
+      <p>Si alza in piedi, per la prima volta da quando esiste il mondo, e il cielo sopra di lui scricchiola appena. «I quattro venti ora ti conoscono, ${Y.nome()}. Nebbia dal nord, aurora dall'est, fiamma dal sud, oceano dall'ovest. Il frassino ti lascerà risalire.»</p>
+      ${tutte ? '<p><em>Sulla tua tavoletta, adesso, le rune dei quattro venti brillano tutte insieme. Hai percorso tutte le vie di Yggdrasil.</em></p>' : ''}
+      <p><strong>${Y.nome()}</strong> · ${Y.casa()}<br><span class="nota">Parola della via: OCEANO · Risvegli nella grotta della Donna-Foca: ${cadute}</span></p>
+      <table class="codici">${righe}</table>
+      <p>Invia alla <strong>Voce del Magistero</strong>, in privato, la parola della via e i sei codici (va bene anche uno screenshot di questa pagina). Poi commenta «fatto» sotto il post del Labirinto.</p>
+      <p class="nota">I codici dipendono dal nome con cui hai iniziato: non cambiarlo.</p>`;
+  }
+  if (Y.stanza({ richiede: () => Y.fatto('barili') })) {
+    document.getElementById('tavoletta').textContent = Y.ORDINE.filter(Y.risolto).map(g => Y.GIOCHI[g].runa).join('');
+    if (Y.fatto('fine')) finale();
+    document.getElementById('rispondi').onclick = () => {
+      const r = document.getElementById('risposta').value;
+      if (Y.verifica(r, H_PAROLA)) { Y.segna('fine'); Y.suono('ok'); finale(); }
+      else { Y.suono('no'); Y.popup('', '<p>Vestri scuote la testa, e dalla barba gli cade una goccia di mare. «No. Guarda meglio le tue rune.»</p>'); }
+    };
+    document.getElementById('radici').onclick = () => Y.vai('Radici.html');
+  }
+</script>
+</body>
+</html>

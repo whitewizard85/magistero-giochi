@@ -153,3 +153,25 @@ body.via-s button, body.via-s .bottone{border-color:var(--ardesia-3)}
 body.via-s button.pericolo{border-left-color:var(--sangue)}
 body.via-s button.oggetto{border-left-color:var(--brace)}
 body.via-s .finestra{background:#3A2620}
+
+/* ===== Via IV (Vestri): verso il mare dell'ovest, abisso e oro, alto contrasto ===== */
+body.via-o{
+  --ardesia:#0C1F2C; --ardesia-2:#123247; --ardesia-3:#2E6886;
+  --nebbia:#E8F7FB; --brina:#FFFFFF; --ferro:#BFE2EE; --ferro-scuro:#8FC6D9;
+  --brace:#FFD166; --aurora:#6FF2C6; --sangue:#FF8FA3;
+  --fondo-campo:#07141D; --fondo-gioco:rgba(6,18,27,.74);
+  background:#0C1F2C linear-gradient(180deg,#0C1F2C 0%,#0C1F2C 55%,#06283A 100%) no-repeat;
+  background-size:100% 100%;
+}
+html:has(body.via-o){background:#06283A}
+body.via-o::before{
+  background:
+    radial-gradient(ellipse 80% 25% at 50% 108%, rgba(80,200,230,.16), transparent 70%),
+    radial-gradient(ellipse 40% 18% at 15% 35%, rgba(191,226,238,.06), transparent 70%),
+    radial-gradient(ellipse 30% 14% at 80% 20%, rgba(255,209,102,.05), transparent 70%);
+}
+body.via-o .avviso{background:rgba(255,209,102,.10)}
+body.via-o button, body.via-o .bottone{border-color:var(--ardesia-3)}
+body.via-o button.pericolo{border-left-color:var(--sangue)}
+body.via-o button.oggetto{border-left-color:var(--brace)}
+body.via-o .finestra{background:#16384F}

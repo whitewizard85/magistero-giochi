@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Spiaggia di Nóatún</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Noto+Sans+Runic&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/motore.css?v=4">
+<script src="assets/motore.js?v=4"></script>
+</head>
+<body>
+<style>
+  .porto-cornice{position:relative; max-width:400px; margin:14px auto 8px; padding:8px; background:#5B4632; border-radius:8px; box-shadow:inset 0 0 0 2px #8A6E4E}
+  .porto{position:relative; aspect-ratio:1; background:
+      repeating-linear-gradient(0deg, transparent 0 calc(100%/6 - 1px), rgba(255,255,255,.10) calc(100%/6 - 1px) calc(100%/6)),
+      repeating-linear-gradient(90deg, transparent 0 calc(100%/6 - 1px), rgba(255,255,255,.10) calc(100%/6 - 1px) calc(100%/6)),
+      #1C5A78; border-radius:4px; touch-action:none; user-select:none; overflow:visible}
+  .bocca{position:absolute; right:-8px; width:10px; top:calc(100%/6*2); height:calc(100%/6); background:#FFD166; border-radius:0 3px 3px 0; box-shadow:0 0 8px rgba(255,209,102,.7)}
+  .nave{position:absolute; padding:4%; box-sizing:border-box; cursor:grab; transition:left .12s, top .12s}
+  .nave.trascina{transition:none; cursor:grabbing; z-index:3}
+  .nave div{width:100%; height:100%; border-radius:40% 40% 40% 40% / 50%; background:#C9B38A; border:2px solid #FFFFFF; box-shadow:0 3px 0 rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; font:700 15px "Spectral",serif; color:#2A1E12}
+  .nave.v div{border-radius:50% / 40%}
+  .nave.re div{background:#FFD166; border-color:#FFFFFF; color:#2A1E12; font-size:14px}
+  .nave.t3 div{background:#9FB7C4}
+  .comandi-p{display:flex; gap:8px; justify-content:center; margin:10px 0 0; flex-wrap:wrap}
+</style>
+<main>
+  <header class="iscrizione">
+    <p class="luogo">Via di Vestri · prima stanza</p>
+    <h1>La Spiaggia di Nóatún</h1>
+    <div class="rune"></div>
+  </header>
+  <div class="saga">
+    <p>La galleria dell'Ovest scende fra radici sempre più umide, finché senti l'odore del sale. Esci su una spiaggia di ciottoli neri, sotto un cielo basso e grigio, e davanti a te c'è il mare. Non un lago, non un fiordo: il mare aperto, che continua fino a dove gli occhi non arrivano.</p>
+    <p>Questo è Nóatún, il «recinto delle navi», la casa di Njörðr, il dio dei venti e delle onde tranquille. Il porto è pieno zeppo: con l'inverno alle porte, tutte le barche dei pescatori sono rientrate insieme e ora sono incastrate l'una contro l'altra. Njörðr è seduto sul molo, con i piedi nell'acqua, e sospira.</p>
+    <p>«Tu vuoi andare a ovest, da Ægir, sull'isola di Hlésey. Solo la mia nave sa la strada, quella con la prua dorata. Ma guarda come l'hanno chiusa. Le barche si muovono solo avanti e indietro, nella direzione in cui sono ormeggiate: nessuno ha mai visto una barca andare di lato. Liberami la nave, e ti ci porto.»</p>
+  </div>
+  <div class="avviso">Sulla spiaggia, fuori dal porto, è ormeggiata una nave nera e lunghissima, senza nessuno a bordo. I pescatori le passano lontano e non la guardano.</div>
+
+  <section class="gioco" id="g-porto">
+    <h2>Il porto affollato</h2>
+    <p class="regole">Porta la nave dorata di Njörðr fuori dalla bocca del porto, a destra. Ogni barca scivola solo lungo la sua lunghezza (le orizzontali a destra e a sinistra, le verticali in su e in giù) e non può passare sopra le altre.</p>
+    <p class="regole"><strong>Come si gioca:</strong> trascina una barca con il dito (o col mouse) lungo la sua direzione. Puoi annullare le mosse o rimettere tutto com'era.</p>
+    <div class="porto-cornice"><div class="porto" id="porto"><div class="bocca"></div></div></div>
+    <p class="nota" style="text-align:center; margin:0">La bocca del porto è il varco dorato sul lato destro.</p>
+    <p class="nota" id="statoP" style="text-align:center">Mosse: 0</p>
+    <div class="comandi-p"><button id="annullaP" class="piccolo">Annulla la mossa</button><button id="daCapoP" class="piccolo">Rimetti le barche al loro posto</button></div>
+  </section>
+
+  <div class="scelte" id="uscite"></div>
+  <div class="scelte indietro"><button id="torna">Torna alle radici del frassino</button></div>
+</main>
+<script>
+  const N = 6, USCITA = 2;
+  // [x, y, lunghezza, orizzontale] — la prima è la nave di Njörðr
+  const INIZIO = [[2,2,2,1],[2,3,2,0],[0,3,2,0],[3,3,2,1],[3,5,2,1],[0,0,2,1],[4,0,3,0],[5,4,2,0],[2,0,2,0],[5,2,2,0],[0,5,2,1],[3,4,2,1]];
+  let navi, storia = [], mosse = 0;
+  const porto = document.getElementById('porto');
+  const occupate = (salta) => { const o = new Set(); navi.forEach((n, i) => { if (i === salta) return; for (let k = 0; k < n[2]; k++) o.add(n[3] ? (n[0] + k) + ',' + n[1] : n[0] + ',' + (n[1] + k)); }); return o; };
+  function limiti(i) {
+    const n = navi[i], o = occupate(i); let lo = n[3] ? n[0] : n[1], hi = lo;
+    const libera = (p) => n[3] ? !o.has(p + ',' + n[1]) : !o.has(n[0] + ',' + p);
+    while (lo - 1 >= 0 && libera(lo - 1)) lo--;
+    while (hi + n[2] < N && libera(hi + n[2])) hi++;
+    return [lo, hi];
+  }
+  function disegna() {
+    porto.querySelectorAll('.nave').forEach(e => e.remove());
+    navi.forEach((n, i) => {
+      const d = document.createElement('div');
+      d.className = 'nave' + (n[3] ? '' : ' v') + (i === 0 ? ' re' : '') + (n[2] === 3 ? ' t3' : '');
+      d.style.left = (n[0] * 100 / N) + '%'; d.style.top = (n[1] * 100 / N) + '%';
+      d.style.width = ((n[3] ? n[2] : 1) * 100 / N) + '%'; d.style.height = ((n[3] ? 1 : n[2]) * 100 / N) + '%';
+      d.innerHTML = `<div>${i === 0 ? 'ᛟ' : ''}</div>`; d.dataset.i = i;
+      d.setAttribute('aria-label', i === 0 ? 'la nave dorata di Njörðr' : 'una barca');
+      porto.appendChild(d);
+    });
+    document.getElementById('statoP').textContent = `Mosse: ${mosse}`;
+  }
+  function salva() { Y.S.scrivi('o_porto_stato', JSON.stringify({ n: navi, s: storia, m: mosse })); }
+  let tr = null;
+  porto.addEventListener('pointerdown', (e) => {
+    if (Y.risolto('porto')) return;
+    const el = e.target.closest('.nave'); if (!el) return;
+    const i = +el.dataset.i, n = navi[i], cella = porto.clientWidth / N;
+    tr = { i, el, x0: e.clientX, y0: e.clientY, p0: n[3] ? n[0] : n[1], lim: limiti(i), cella };
+    el.classList.add('trascina'); el.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  porto.addEventListener('pointermove', (e) => {
+    if (!tr) return;
+    const n = navi[tr.i], d = (n[3] ? e.clientX - tr.x0 : e.clientY - tr.y0) / tr.cella;
+    const p = Math.max(tr.lim[0], Math.min(tr.lim[1], tr.p0 + d));
+    tr.el.style[n[3] ? 'left' : 'top'] = (p * 100 / N) + '%';
+  });
+  const fine = (e) => {
+    if (!tr) return;
+    const n = navi[tr.i], d = (n[3] ? e.clientX - tr.x0 : e.clientY - tr.y0) / tr.cella;
+    const p = Math.max(tr.lim[0], Math.min(tr.lim[1], Math.round(tr.p0 + d)));
+    const i = tr.i; tr.el.classList.remove('trascina'); tr = null;
+    if (p !== (n[3] ? n[0] : n[1])) {
+      storia.push([i, n[3] ? n[0] : n[1]]); if (n[3]) n[0] = p; else n[1] = p; mosse++; Y.suono('clic'); salva();
+    }
+    disegna();
+    if (navi[0][0] === N - navi[0][2]) vinto(true);
+  };
+  porto.addEventListener('pointerup', fine); porto.addEventListener('pointercancel', fine);
+  function vinto(ora) {
+    Y.sigilla('porto', document.getElementById('g-porto'), `La nave dorata è fuori dal porto${ora ? ' in ' + mosse + ' mosse' : ''}.`);
+    uscite();
+  }
+  function uscite() {
+    const u = document.getElementById('uscite'); u.innerHTML = '';
+    if (Y.risolto('porto')) {
+      const b = document.createElement('button'); b.textContent = 'Sali sulla nave dorata di Njörðr';
+      b.onclick = () => { Y.segna('porto_aperto'); Y.vai('O_Onde.html'); }; u.appendChild(b);
+    }
+    const t = document.createElement('button'); t.className = 'pericolo'; t.textContent = 'Lascia perdere il porto: sali sulla nave nera ormeggiata sulla spiaggia';
+    t.onclick = () => Y.trappola('naglfar', 'La nave nera',
+      '<p>Da vicino, la nave nera non è fatta di legno. È fatta di unghie: migliaia e migliaia di unghie, grigie e sovrapposte come scaglie. È Naglfar, la nave che i morti costruiscono un\'unghia alla volta, e che salperà solo alla fine del mondo. Appena metti piede sul ponte, la nave si accorge di te. Le unghie si chiudono intorno alle tue caviglie, e il ponte comincia lentamente a inclinarsi verso il basso.</p>');
+    u.appendChild(t);
+  }
+  if (Y.stanza({ richiede: () => true })) {
+    let st = null; try { st = JSON.parse(Y.S.leggi('o_porto_stato') || 'null'); } catch (e) {}
+    navi = st && st.n ? st.n : INIZIO.map(n => n.slice()); storia = st && st.s ? st.s : []; mosse = st && st.m || 0;
+    if (Y.risolto('porto')) { navi[0][0] = N - navi[0][2]; disegna(); Y.sigilla('porto', document.getElementById('g-porto')); }
+    else disegna();
+    uscite();
+    document.getElementById('annullaP').onclick = () => { if (Y.risolto('porto') || !storia.length) return; const [i, p] = storia.pop(); if (navi[i][3]) navi[i][0] = p; else navi[i][1] = p; mosse = Math.max(0, mosse - 1); salva(); disegna(); };
+    document.getElementById('daCapoP').onclick = () => { if (Y.risolto('porto')) return; navi = INIZIO.map(n => n.slice()); storia = []; mosse = 0; salva(); disegna(); };
+    document.getElementById('torna').onclick = () => Y.vai('Radici.html');
+  }
+</script>
+</body>
+</html>

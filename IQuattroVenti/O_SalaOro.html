@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Sala d'Oro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Noto+Sans+Runic&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/motore.css?v=4">
+<script src="assets/motore.js?v=4"></script>
+</head>
+<body>
+<style>
+  .sala{display:grid; grid-template-columns:repeat(6,1fr); gap:6px; max-width:380px; margin:14px auto 8px; padding:10px; background:#07141D; border-radius:8px; user-select:none; touch-action:manipulation}
+  .sala button{aspect-ratio:1; padding:0 !important; border-radius:50% !important; border:2px solid #2E6886 !important; background:#10283A; text-align:center; font:700 20px "Spectral",serif; color:#5C8AA0; transition:background .2s, box-shadow .2s}
+  .sala button.luce{background:radial-gradient(circle at 45% 40%, #FFF6C9, #FFD166 45%, #C98A1C); border-color:#FFFFFF !important; color:#3A2608; box-shadow:0 0 14px 3px rgba(255,209,102,.55)}
+  .sala .colonna-p{aspect-ratio:1; border-radius:4px; background:repeating-linear-gradient(90deg,#3A4D5A 0 6px,#2B3B46 6px 12px); box-shadow:inset 0 0 0 2px #556B7A}
+  .comandi-l{display:flex; gap:8px; justify-content:center}
+</style>
+<main>
+  <header class="iscrizione">
+    <p class="luogo">Via di Vestri · il cuore della reggia</p>
+    <h1>La Sala d'Oro</h1>
+    <div class="rune"></div>
+  </header>
+  <div class="saga">
+    <p>Con l'oro dei relitti nella bisaccia, la porta buia si apre su una sala rotonda, retta da quattro colonne di basalto. Sul pavimento ci sono trentadue coppe di bronzo, disposte a scacchiera. Versi l'oro nelle coppe, una per una, e non succede niente: l'oro di Ægir non si accende da solo.</p>
+    <p>«Bisogna svegliarlo», dice Ægir dalla porta, «con le mani. Ma l'oro è geloso: se tocchi una coppa, si sveglia, o si riaddormenta, anche l'oro delle coppe vicine. Le colonne non contano, naturalmente: le colonne sono di pietra.» Si gratta la barba di schiuma. «Ci vogliono tutte accese, tutte e trentadue. Mia moglie dice che con il buio gli dèi diventano sospettosi.»</p>
+  </div>
+  <div class="avviso">In un angolo della sala sono rimaste per terra alcune monete d'oro avanzate. Ægir non le ha contate. Nessuno le ha contate.</div>
+
+  <section class="gioco" id="g-lampade">
+    <h2>L'oro che fa luce</h2>
+    <p class="regole">Tocca una coppa: cambiano stato (da spenta ad accesa o da accesa a spenta) lei e le coppe che le stanno subito sopra, sotto, a destra e a sinistra. Non quelle in diagonale, e non le colonne. Accendi <strong>tutte le 32 coppe</strong> insieme.</p>
+    <div class="sala" id="sala"></div>
+    <p class="nota" id="statoL" style="text-align:center">Coppe accese: 0 su 32 · tocchi: 0</p>
+    <div class="comandi-l"><button id="daCapoL" class="piccolo">Spegni tutto e ricomincia</button></div>
+  </section>
+
+  <div class="scelte" id="trappola"></div>
+  <div class="scelte indietro"><button id="torna">Torna nella reggia</button></div>
+</main>
+<script>
+  const N = 6, COLONNE = new Set(['1,1', '4,1', '1,4', '4,4']);
+  const TOT = N * N - COLONNE.size;
+  let accese = new Set(), tocchi = 0;
+  const sala = document.getElementById('sala');
+  const coppa = (x, y) => x >= 0 && y >= 0 && x < N && y < N && !COLONNE.has(x + ',' + y);
+  function disegna() {
+    let h = '';
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const k = x + ',' + y;
+      h += COLONNE.has(k) ? '<div class="colonna-p" aria-hidden="true"></div>' : `<button data-x="${x}" data-y="${y}" class="${accese.has(k) ? 'luce' : ''}" aria-label="coppa riga ${y + 1}, colonna ${x + 1}, ${accese.has(k) ? 'accesa' : 'spenta'}">${accese.has(k) ? 'ᚾ' : ''}</button>`;
+    }
+    sala.innerHTML = h;
+    sala.querySelectorAll('button').forEach(b => b.onclick = () => tocca(+b.dataset.x, +b.dataset.y));
+    document.getElementById('statoL').textContent = `Coppe accese: ${accese.size} su ${TOT} · tocchi: ${tocchi}`;
+  }
+  function salva() { Y.S.scrivi('o_lampade_stato', JSON.stringify({ a: [...accese], t: tocchi })); }
+  function tocca(x, y) {
+    if (Y.risolto('lampade')) return;
+    [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+      if (!coppa(x + dx, y + dy)) return; const k = (x + dx) + ',' + (y + dy);
+      if (accese.has(k)) accese.delete(k); else accese.add(k);
+    });
+    tocchi++; Y.suono('clic'); salva(); disegna();
+    if (accese.size === TOT) vinto(true);
+  }
+  function vinto(ora) {
+    Y.sigilla('lampade', document.getElementById('g-lampade'), `La sala di Ægir splende${ora ? ' (' + tocchi + ' tocchi)' : ''}.`);
+    document.getElementById('trappola').innerHTML = '';
+  }
+  if (Y.stanza({ richiede: () => Y.fatto('traversata') && Y.risolto('relitti') })) {
+    try { const st = JSON.parse(Y.S.leggi('o_lampade_stato') || 'null'); if (st && st.a) { accese = new Set(st.a); tocchi = st.t || 0; } } catch (e) {}
+    if (Y.risolto('lampade')) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (coppa(x, y)) accese.add(x + ',' + y);
+    disegna();
+    if (Y.risolto('lampade')) vinto(false);
+    document.getElementById('daCapoL').onclick = () => { if (Y.risolto('lampade')) return; accese = new Set(); tocchi = 0; salva(); disegna(); };
+    if (!Y.risolto('lampade')) {
+      const t = document.createElement('button'); t.className = 'pericolo'; t.textContent = 'Infilati in tasca una delle monete avanzate: nessuno se ne accorgerà';
+      t.onclick = () => Y.trappola('moneta', 'La moneta avanzata',
+        '<p>La moneta è fredda, poi tiepida, poi calda. Poi pesante, così pesante che la tasca ti tira giù, verso il pavimento. Qui sotto l\'oro appartiene al mare, e il mare si riprende sempre quello che è suo: le pareti d\'acqua della sala si piegano verso di te, curiose, e ti vengono a cercare.</p>');
+      document.getElementById('trappola').appendChild(t);
+    }
+    document.getElementById('torna').onclick = () => Y.vai('O_Reggia.html');
+  }
+</script>
+</body>
+</html>
