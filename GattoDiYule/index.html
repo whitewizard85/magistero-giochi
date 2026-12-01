@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il Gatto di Yule · Il Mercoledì del Magistero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --notte:#0b1220; --notte2:#121c30; --neve:#e9eef6; --ghiaccio:#9fb4d1;
+  --oro:#e8b75a; --brace:#c2413a; --lana:#a8322f; --crema:#f1e6cf;
+  --pieno:#1a2236; --vuoto:#dfe6f1; --x:#8a97ad; --cell:24px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+html{background:#0b1220}
+body{
+  background:radial-gradient(ellipse at 50% -10%,#1d3550 0%,var(--notte) 55%) fixed;
+  color:var(--neve); font-family:"EB Garamond",Georgia,serif; font-size:18px; line-height:1.5;
+  -webkit-tap-highlight-color:transparent;
+}
+#aurora{position:fixed;inset:0 0 auto 0;height:45vh;pointer-events:none;z-index:0;opacity:.45;
+  background:linear-gradient(100deg,transparent 10%,rgba(80,220,160,.35) 30%,transparent 45%,rgba(120,140,255,.25) 60%,transparent 80%);
+  filter:blur(30px);animation:aur 18s ease-in-out infinite alternate}
+@keyframes aur{from{transform:translateX(-8%) skewY(-3deg)}to{transform:translateX(8%) skewY(3deg)}}
+#neve{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:22px 14px 60px}
+h1,h2{font-family:Cinzel,serif;font-weight:700;letter-spacing:.04em;text-align:center;margin:.2em 0}
+h1{font-size:clamp(26px,6vw,40px);color:var(--oro);text-shadow:0 0 18px rgba(232,183,90,.35)}
+h2{font-size:clamp(20px,4.5vw,27px);color:var(--oro)}
+.sotto{text-align:center;color:var(--ghiaccio);font-style:italic;margin-top:0}
+.carta{background:rgba(18,28,48,.82);border:1px solid rgba(159,180,209,.25);border-radius:14px;padding:18px 18px;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.carta p{margin:.55em 0}
+.rune{text-align:center;color:var(--oro);letter-spacing:.5em;opacity:.7}
+button,.btn{font-family:Cinzel,serif;font-size:16px;border-radius:10px;border:1px solid var(--oro);
+  background:linear-gradient(#2a3654,#1a2338);color:var(--neve);padding:10px 18px;cursor:pointer}
+button:hover{filter:brightness(1.15)}
+button.pri{background:linear-gradient(#e8b75a,#b88330);color:#1a1205;border-color:#f3d08a;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+input[type=text]{font-family:"EB Garamond",serif;font-size:19px;width:100%;padding:10px 12px;border-radius:10px;
+  border:1px solid var(--ghiaccio);background:#0e1626;color:var(--neve)}
+.centro{text-align:center}
+.nascosto{display:none!important}
+.avviso{color:#f3c27a;font-size:16px}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--oro);font-family:Cinzel,serif}
+/* barra */
+.barra{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:10px 0}
+.modo{display:inline-flex;border:1px solid var(--oro);border-radius:10px;overflow:hidden}
+.modo button{border:0;border-radius:0;padding:8px 14px;background:#1a2338}
+.modo button.on{background:var(--oro);color:#1a1205;font-weight:700}
+.piccolo{font-size:14px;padding:7px 12px}
+/* griglia */
+.tavola{display:flex;justify-content:center;margin:8px 0 4px;touch-action:none;user-select:none;-webkit-user-select:none}
+table.ng{border-collapse:collapse}
+table.ng td{padding:0}
+.cc{vertical-align:bottom;text-align:center;font-size:calc(var(--cell)*.52);line-height:1.05;color:var(--neve);padding-bottom:3px!important;font-family:"EB Garamond",serif;font-weight:600}
+.rc{text-align:right;white-space:nowrap;font-size:calc(var(--cell)*.52);padding-right:5px!important;color:var(--neve);font-weight:600}
+.rc span{margin-left:.32em}
+.cc span{display:block}
+.fatto{color:#56637c!important;text-decoration:line-through;text-decoration-color:rgba(86,99,124,.6)}
+td.c{width:var(--cell);height:var(--cell);background:var(--vuoto);border:1px solid #9aa6ba;position:relative;cursor:pointer}
+td.c.b5{border-right:2px solid #2b3550}
+td.c.t5{border-bottom:2px solid #2b3550}
+td.c.f{background:var(--pieno)}
+td.c.x::after{content:"";position:absolute;inset:22%;
+  background:linear-gradient(45deg,transparent 44%,var(--x) 44%,var(--x) 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--x) 44%,var(--x) 56%,transparent 56%)}
+tr.hl td.c,td.c.hl{box-shadow:inset 0 0 0 999px rgba(232,183,90,.16)}
+tr.hl td.c.f,td.c.f.hl{box-shadow:inset 0 0 0 999px rgba(232,183,90,.10)}
+/* rivelazioni */
+.vinto td.c{cursor:default;transition:background .9s ease, border-color .9s ease}
+.vinto.maglione td.c{border-color:rgba(0,0,0,.08)}
+.vinto.maglione td.c.f{background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 2px,transparent 2px 50%),var(--lana)}
+.vinto.maglione td.c:not(.f){background:var(--crema)}
+.vinto.gatto td.c{border-color:transparent}
+.vinto.gatto td.c.f{background:#05070c}
+.vinto.gatto td.c:not(.f){background:#cfdbea}
+.vinto.gatto td.c.glow{background:radial-gradient(circle,#fff3b0 0%,#f2c14e 55%,#c97a12 100%);animation:brilla 2.2s ease-in-out infinite}
+.vinto td.c.x::after{display:none}
+@keyframes brilla{50%{filter:brightness(1.35)}}
+.stato{text-align:center;color:var(--ghiaccio);font-size:16px;min-height:1.4em}
+/* pergamena */
+.pergamena{background:linear-gradient(#f4e8cc,#e7d4a8);color:#2b1d0e;border-radius:6px;padding:26px 22px;margin:18px auto;max-width:520px;
+  box-shadow:0 0 0 6px #6b4a22,0 18px 40px rgba(0,0,0,.5);text-align:center}
+.pergamena h2{color:#6b1f1a}
+.pergamena .nome{font-size:26px;font-family:Cinzel,serif;font-weight:700;margin:.3em 0}
+.codice{font-family:"Courier New",monospace;font-size:24px;font-weight:700;letter-spacing:.12em;background:#fffaf0;border:2px dashed #6b4a22;display:inline-block;padding:6px 14px;border-radius:6px;margin:8px 0}
+.piede{text-align:center;color:#6f7f99;font-size:14px;margin-top:30px}
+</style>
+</head>
+<body>
+<div id="aurora"></div>
+<canvas id="neve"></canvas>
+<main>
+  <h1>Il Gatto di Yule</h1>
+  <p class="sotto">Il Mercoledì del Magistero · dicembre</p>
+
+  <!-- INGRESSO -->
+  <section id="s-ingresso">
+    <div class="carta">
+      <p class="rune">ᛃ ᛟ ᛚ</p>
+      <p>È cominciato dicembre e sulle colline attorno al Magistero la neve non smette di cadere. Con le notti lunghe è tornata anche la vecchia storia che in Islanda si racconta ai bambini.</p>
+      <p>Si dice che nelle notti prima di Natale, tra le tormente, si aggiri il <b>Jólakötturinn</b>, il <b>Gatto di Yule</b>. È più grande di una casa e ha gli occhi che brillano come braci. Guarda dentro le finestre, e chi a Natale non ha addosso almeno un capo nuovo di lana… non arriva a vedere l'anno nuovo.</p>
+      <p>Quest'anno la lana è arrivata al Magistero in ritardo. Avete i ferri in mano, uno schema della tradizione e poco tempo.</p>
+      <p><b>Lavorate il vostro maglione. Poi guardate bene fuori dalla finestra.</b></p>
+    </div>
+    <div class="carta">
+      <p><b>Scrivi il tuo nome</b> (nome e cognome del personaggio). Fai attenzione: dopo che lo avrai confermato <b>non si potrà più cambiare</b>, e comparirà sulla pergamena finale.</p>
+      <input type="text" id="nome" maxlength="60" autocomplete="off" placeholder="es. Eldrin Whitewood">
+      <p class="avviso nascosto" id="errNome">Scrivi almeno nome e cognome.</p>
+      <p class="centro" style="margin-top:14px"><button class="pri" id="btnInizia">Prendo i ferri</button></p>
+    </div>
+  </section>
+
+  <!-- GIOCO -->
+  <section id="s-gioco" class="nascosto">
+    <div class="carta" id="introSchema"></div>
+    <details class="carta" id="regole">
+      <summary>Come si legge lo schema</summary>
+      <p>Ogni numero indica un gruppo di caselle <b>piene e consecutive</b> in quella riga (letta da sinistra a destra) o in quella colonna (letta dall'alto in basso). Ad esempio «3 1» vuol dire: prima tre caselle piene di seguito, poi almeno una vuota, poi una sola piena.</p>
+      <p>Tra un gruppo e l'altro c'è sempre almeno una casella vuota. Il disegno si ricava solo ragionando: non serve tirare a indovinare.</p>
+      <p><b>Comandi:</b> con <b>■ Riempi</b> si colorano le caselle, con <b>✕ Segna vuota</b> si segnano quelle che di sicuro restano vuote (è solo un promemoria). Toccando di nuovo una casella la si cancella. Puoi anche trascinare il dito o il mouse per riempire più caselle di fila.</p>
+      <p>Quando un numero è soddisfatto diventa grigio. Il gioco si accorge da solo quando lo schema è completo.</p>
+    </details>
+    <div class="barra">
+      <div class="modo"><button id="mPieno" class="on">■ Riempi</button><button id="mX">✕ Segna vuota</button></div>
+      <button class="piccolo" id="btnAnnulla">↶ Annulla</button>
+      <button class="piccolo" id="btnPulisci">Cancella schema</button>
+    </div>
+    <div class="tavola" id="tavola"></div>
+    <p class="stato" id="stato"></p>
+    <div class="carta nascosto" id="esito"></div>
+  </section>
+
+  <!-- FINE -->
+  <section id="s-fine" class="nascosto">
+    <div class="pergamena">
+      <h2>Notte di Yule</h2>
+      <p>Si certifica che</p>
+      <p class="nome" id="pNome"></p>
+      <p>ha lavorato il proprio maglione nuovo e ha sostenuto lo sguardo del <b>Gatto di Yule</b>.<br>Il Gatto ha guardato, ha sbadigliato e se n'è andato nella tormenta.</p>
+      <p>Codice personale</p>
+      <div class="codice" id="pCodice"></div>
+      <p style="font-size:15px;margin-top:12px">Manda lo screen di questa pergamena in privato a <b>Voce del Magistero</b>.</p>
+    </div>
+    <div class="tavola"><div id="ricordo"></div></div>
+  </section>
+
+  <p class="piede">Il Magistero · ᚦ ·</p>
+</main>
+
+<script>
+(function(){
+"use strict";
+var P = {"maglione": {"w": 12, "h": 12, "r": [[4], [2, 2], [10], [3, 1, 1, 3], [12], [3, 4, 3], [2, 1, 2, 1, 2], [2, 6, 2], [2, 6, 2], [2, 1, 1, 2], [2, 6, 2], [6]], "c": [[8], [9], [5], [2, 1, 6], [1, 4, 2, 2], [1, 1, 5, 2], [1, 1, 5, 2], [1, 4, 2, 2], [2, 1, 6], [5], [9], [8]]}, "gatto": {"w": 15, "h": 15, "r": [[1, 1], [2, 2], [3, 3], [4, 4], [13], [2, 5, 2], [2, 1, 5, 1, 2], [2, 5, 2], [6, 6], [7, 7], [3, 1, 3], [5, 5], [11], [7], [3]], "c": [[5], [10, 1], [4, 2, 2], [3, 1, 5], [2, 6], [10], [4, 1, 3], [4, 1, 3], [4, 1, 3], [10], [2, 6], [3, 1, 5], [4, 2, 2], [10, 1], [5]]}};
+var ORDINE = ["maglione","gatto"];
+var TESTI = {
+  maglione:{
+    titolo:"Prima parte · Il maglione",
+    intro:"<h2>Prima parte · Il maglione</h2><p>Lo schema della tradizione è scritto soltanto con i numeri: per ogni riga e per ogni colonna dice quante maglie consecutive vanno lavorate. Seguitelo con pazienza, e la lana prenderà forma.</p>",
+    fine:"<p><b>Ultima maglia chiusa.</b> Il maglione è caldo, un po' storto su una manica, ma è nuovo ed è vostro.</p><p>Fuori la tormenta si è calmata all'improvviso. Nel silenzio sentite qualcosa che respira contro il vetro della finestra…</p><p class='centro'><button class='pri' id='btnAvanti'>Guarda fuori dalla finestra</button></p>"
+  },
+  gatto:{
+    titolo:"Seconda parte · Alla finestra",
+    intro:"<h2>Seconda parte · Alla finestra</h2><p>Il vetro è coperto di brina e si vede poco. C'è qualcosa là fuori, sulla neve: qualcosa di grande che vi sta guardando. Ricostruite la sagoma da questo nuovo schema e scoprite chi è.</p>",
+    fine:"<p><b>Due occhi d'oro vi fissano attraverso il vetro.</b> È lui, il Gatto di Yule.</p><p>Vi squadra a lungo… poi guarda il maglione nuovo, sbadiglia mostrando denti come stalattiti e si allontana nella tormenta. Per quest'anno siete salvi.</p><p class='centro'><button class='pri' id='btnPergamena'>Ritira la pergamena</button></p>"
+  }
+};
+var GLOW = [[5, 2], [5, 3], [5, 4], [5, 10], [5, 11], [5, 12], [6, 2], [6, 4], [6, 10], [6, 12], [7, 2], [7, 3], [7, 4], [7, 10], [7, 11], [7, 12]];
+var SALE = "Jolakotturinn-1712-Quirke";
+
+/* ---------- archivio locale (può non esserci) ---------- */
+var CHIAVE = "magistero-gatto-di-yule-v1";
+function leggi(){ try{ var s=localStorage.getItem(CHIAVE); return s?JSON.parse(s):null; }catch(e){ return null; } }
+function salva(){ try{ localStorage.setItem(CHIAVE, JSON.stringify(S)); }catch(e){} }
+var S = leggi() || {nome:null, fase:0, griglie:{}, vinti:{}};
+
+/* ---------- codice personale ---------- */
+function norm(n){ return n.trim().replace(/\s+/g," ").toLowerCase(); }
+function cyrb(str,seed){ var h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;
+  for(var i=0;i<str.length;i++){var ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return 4294967296*(2097151&h2)+(h1>>>0); }
+var ALF="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function codice(nome){ var h=cyrb(SALE+"|"+norm(nome),1712), s="";
+  for(var i=0;i<8;i++){ s+=ALF[h%32]; h=Math.floor(h/32); }
+  return "JOL-"+s.slice(0,4)+"-"+s.slice(4); }
+
+/* ---------- utilità ---------- */
+function $(id){ return document.getElementById(id); }
+function mostra(id){ ["s-ingresso","s-gioco","s-fine"].forEach(function(x){ $(x).classList.toggle("nascosto",x!==id); }); window.scrollTo(0,0); }
+function blocchi(arr){ var r=[],c=0; arr.forEach(function(v){ if(v===1)c++; else if(c){r.push(c);c=0;} }); if(c)r.push(c); return r.length?r:[0]; }
+function uguali(a,b){ return a.length===b.length && a.every(function(v,i){return v===b[i];}); }
+
+/* ---------- ingresso ---------- */
+$("btnInizia").onclick=function(){
+  var n=$("nome").value.trim().replace(/\s+/g," ");
+  if(n.split(" ").length<2 || n.length<4){ $("errNome").classList.remove("nascosto"); return; }
+  if(!confirm("Confermi il nome «"+n+"»? Non potrai più cambiarlo.")) return;
+  S.nome=n; S.fase=0; salva(); avvia();
+};
+
+/* ---------- gioco ---------- */
+var modo=1, cur=null, G=null, storia=[], trascina=null, celle=[];
+$("mPieno").onclick=function(){ modo=1; this.classList.add("on"); $("mX").classList.remove("on"); };
+$("mX").onclick=function(){ modo=2; this.classList.add("on"); $("mPieno").classList.remove("on"); };
+$("btnAnnulla").onclick=function(){ if(!storia.length||S.vinti[cur])return; G=storia.pop(); disegnaStato(); salvaGriglia(); };
+$("btnPulisci").onclick=function(){ if(S.vinti[cur])return; if(!confirm("Cancellare tutto lo schema e ricominciare questa parte?"))return; storia.push(G.map(function(r){return r.slice();})); G=G.map(function(r){return r.map(function(){return 0;});}); disegnaStato(); salvaGriglia(); };
+
+function avvia(){
+  if(!S.nome){ mostra("s-ingresso"); return; }
+  if(S.fase>=ORDINE.length){ fine(); return; }
+  mostra("s-gioco");
+  cur=ORDINE[S.fase]; var p=P[cur];
+  G=S.griglie[cur] || Array.from({length:p.h},function(){return Array(p.w).fill(0);});
+  storia=[];
+  $("introSchema").innerHTML=TESTI[cur].intro;
+  $("esito").classList.add("nascosto");
+  costruisci();
+  if(S.vinti[cur]) vinto(true);
+}
+
+function misura(){
+  var p=P[cur];
+  var maxR=Math.max.apply(null,p.r.map(function(x){return x.length;}));
+  var disp=Math.min(document.querySelector("main").clientWidth-6, 720);
+  var c=Math.floor(disp/(p.w+maxR*0.62+0.6));
+  c=Math.max(17,Math.min(c,36));
+  document.documentElement.style.setProperty("--cell",c+"px");
+}
+
+function costruisci(){
+  var p=P[cur]; misura();
+  var t=document.createElement("table"); t.className="ng "+cur; t.id="ng";
+  var tr=document.createElement("tr"); tr.appendChild(document.createElement("td"));
+  for(var j=0;j<p.w;j++){ var td=document.createElement("td"); td.className="cc"; td.id="cc"+j;
+    td.innerHTML=p.c[j].map(function(n){return "<span>"+n+"</span>";}).join(""); tr.appendChild(td); }
+  t.appendChild(tr); celle=[];
+  for(var i=0;i<p.h;i++){
+    tr=document.createElement("tr"); tr.id="r"+i;
+    var rc=document.createElement("td"); rc.className="rc"; rc.id="rc"+i;
+    rc.innerHTML=p.r[i].map(function(n){return "<span>"+n+"</span>";}).join(""); tr.appendChild(rc);
+    celle[i]=[];
+    for(j=0;j<p.w;j++){ td=document.createElement("td"); td.className="c";
+      if((j+1)%5===0 && j<p.w-1) td.classList.add("b5");
+      if((i+1)%5===0 && i<p.h-1) td.classList.add("t5");
+      td.dataset.i=i; td.dataset.j=j; celle[i][j]=td; tr.appendChild(td); }
+    t.appendChild(tr);
+  }
+  var tv=$("tavola"); tv.innerHTML=""; tv.appendChild(t);
+  t.addEventListener("pointerdown",giu);
+  disegnaStato();
+}
+
+function cellaDa(e){ var el=document.elementFromPoint(e.clientX,e.clientY); return (el&&el.classList&&el.classList.contains("c"))?el:null; }
+function giu(e){
+  if(S.vinti[cur])return; var el=cellaDa(e); if(!el)return; e.preventDefault();
+  var i=+el.dataset.i,j=+el.dataset.j;
+  storia.push(G.map(function(r){return r.slice();})); if(storia.length>200)storia.shift();
+  var val=(G[i][j]===modo)?0:modo;
+  trascina={val:val,i:i,j:j,asse:null};
+  imposta(i,j,val);
+  document.addEventListener("pointermove",muovi); document.addEventListener("pointerup",su); document.addEventListener("pointercancel",su);
+}
+function muovi(e){
+  if(!trascina)return; var el=cellaDa(e); if(!el)return;
+  var i=+el.dataset.i,j=+el.dataset.j;
+  if(trascina.asse===null){ if(i!==trascina.i)trascina.asse="v"; else if(j!==trascina.j)trascina.asse="o"; else return; }
+  if(trascina.asse==="v") j=trascina.j; else i=trascina.i;
+  var a,b,k;
+  if(trascina.asse==="v"){ a=Math.min(i,trascina.i); b=Math.max(i,trascina.i); for(k=a;k<=b;k++) imposta(k,j,trascina.val,true); }
+  else { a=Math.min(j,trascina.j); b=Math.max(j,trascina.j); for(k=a;k<=b;k++) imposta(i,k,trascina.val,true); }
+  aggiornaIndizi();
+}
+function su(){ document.removeEventListener("pointermove",muovi); document.removeEventListener("pointerup",su); document.removeEventListener("pointercancel",su);
+  if(!trascina)return; trascina=null; salvaGriglia(); controlla(); }
+function imposta(i,j,v,muto){
+  G[i][j]=v; var td=celle[i][j]; td.classList.toggle("f",v===1); td.classList.toggle("x",v===2);
+  if(!muto) aggiornaIndizi();
+}
+function disegnaStato(){ var p=P[cur]; for(var i=0;i<p.h;i++)for(var j=0;j<p.w;j++){ var td=celle[i][j]; td.classList.toggle("f",G[i][j]===1); td.classList.toggle("x",G[i][j]===2);} aggiornaIndizi(); controlla(); }
+function riga(i){ return G[i].map(function(v){return v===1?1:0;}); }
+function col(j){ return G.map(function(r){return r[j]===1?1:0;}); }
+function aggiornaIndizi(){
+  var p=P[cur], ok=0;
+  for(var i=0;i<p.h;i++){ var s=uguali(blocchi(riga(i)),p.r[i]); $("rc"+i).classList.toggle("fatto",s); if(s)ok++; }
+  for(var j=0;j<p.w;j++){ s=uguali(blocchi(col(j)),p.c[j]); $("cc"+j).classList.toggle("fatto",s); if(s)ok++; }
+  if(!S.vinti[cur]) $("stato").textContent="Righe e colonne a posto: "+ok+" su "+(p.h+p.w);
+  return ok===p.h+p.w;
+}
+function salvaGriglia(){ S.griglie[cur]=G; salva(); }
+function controlla(){ if(S.vinti[cur])return; if(aggiornaIndizi()){ S.vinti[cur]=true; salva(); vinto(false); } }
+
+function vinto(subito){
+  var t=$("ng"); t.classList.add("vinto");
+  if(cur==="gatto") GLOW.forEach(function(c){ celle[c[0]][c[1]].classList.add("glow"); });
+  $("stato").textContent="";
+  var e=$("esito"); e.innerHTML=TESTI[cur].fine; e.classList.remove("nascosto");
+  if(!subito) setTimeout(function(){ e.scrollIntoView({behavior:"smooth",block:"center"}); },600);
+  var b=$("btnAvanti"); if(b) b.onclick=function(){ S.fase=1; salva(); avvia(); };
+  b=$("btnPergamena"); if(b) b.onclick=function(){ S.fase=2; salva(); fine(); };
+}
+
+function fine(){
+  mostra("s-fine");
+  $("pNome").textContent=S.nome; $("pCodice").textContent=codice(S.nome);
+}
+
+window.addEventListener("resize",function(){ if(cur && !$("s-gioco").classList.contains("nascosto")){ misura(); } });
+
+/* ---------- neve ---------- */
+(function(){ var c=$("neve"),x=c.getContext("2d"),f=[];
+  function rs(){ c.width=innerWidth; c.height=innerHeight; } rs(); addEventListener("resize",rs);
+  for(var k=0;k<70;k++) f.push({x:Math.random(),y:Math.random(),r:Math.random()*2+.6,v:Math.random()*.4+.15,d:Math.random()*6});
+  (function a(){ x.clearRect(0,0,c.width,c.height); x.fillStyle="rgba(233,238,246,.7)";
+    f.forEach(function(p){ p.y+=p.v/c.height*2.2; p.d+=.01; if(p.y>1){p.y=-.02;p.x=Math.random();}
+      x.beginPath(); x.arc(p.x*c.width+Math.sin(p.d)*12,p.y*c.height,p.r,0,6.3); x.fill(); });
+    requestAnimationFrame(a); })(); })();
+
+avvia();
+})();
+</script>
+</body>
+</html>
