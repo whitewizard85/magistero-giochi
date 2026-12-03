@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Il Calendario delle Porte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=1">
+<script src="assets/natale.js?v=1"></script>
+</head>
+<body>
+<style>
+  .porte{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:10px 0 24px}
+  .porte button{
+    min-height:150px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    border:3px solid var(--linea); border-radius:16px; position:relative; overflow:hidden; padding:14px 8px;
+  }
+  .porte button .num{font-family:"Mountains of Christmas",serif; font-size:52px; line-height:1; color:var(--rosso)}
+  .porte button .data{font-size:14.5px; color:var(--grigio); margin-top:6px; font-weight:700}
+  .porte button .stato{font-size:13.5px; margin-top:4px}
+  .porte button.aperta{background:#fff; border-color:var(--verde); box-shadow:0 0 0 4px var(--verde-chiaro)}
+  .porte button.aperta::after{content:""; position:absolute; inset:6px; border:2px dashed var(--oro); border-radius:11px; pointer-events:none}
+  .porte button.chiusa{background:repeating-linear-gradient(45deg,#fff 0 14px,#FFF3E2 14px 28px)}
+  .porte button.chiusa .num{color:#C9B9A6}
+  .porte button.natale .num::after{content:" ★"; color:var(--oro)}
+  .porte button.finita{border-color:var(--oro); background:var(--oro-chiaro)}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo" id="saluto"></p>
+    <h1>Il Calendario delle Porte</h1>
+  </header>
+  <div class="porte" id="porte"></div>
+  <p class="nota" style="text-align:center">Ogni porta è un viaggio a sé. Quelle già aperte restano aperte.</p>
+</main>
+<script>
+  if (N.stanza({ tipo: 'neutra', immagine: false })) {
+    document.getElementById('saluto').textContent = `${N.nome()} · ${N.casa()}`;
+    document.querySelector('.titolo').insertAdjacentHTML('afterend', N.immagine('Calendario'));
+    const box = document.getElementById('porte');
+    for (const [k, v] of Object.entries(N.PORTE)) {
+      const b = document.createElement('button');
+      const finita = N.S.leggi(k + '_fine') === '1';
+      b.className = (v.aperta ? 'aperta' : 'chiusa') + (k === 'p4' ? ' natale' : '') + (finita ? ' finita' : '');
+      b.innerHTML = `<span class="num">${v.numero}</span><span class="data">${v.data}</span>`
+        + (finita ? '<span class="stato ok">completata</span>' : (v.aperta ? '<span class="stato ok">aperta</span>' : '<span class="stato nota">chiusa</span>'));
+      if (!v.aperta) b.onclick = () => { N.suono('no'); N.popup('Porta ' + v.numero, `<p style="text-align:center">Si apre ${v.data}.</p>`); };
+      else b.onclick = () => N.vai(N.S.leggi(k + '_infermeria') === '1' ? N.DATI[k].infermeria : (N.S.leggi(k + '_stanza') || v.pagina));
+      box.appendChild(b);
+    }
+  }
+</script>
+
+</body>
+</html>

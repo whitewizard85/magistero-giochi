@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Le Quattro Porte di Natale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=1">
+<script src="assets/natale.js?v=1"></script>
+</head>
+<body>
+<main>
+  <header class="titolo">
+    <p class="luogo">Il Labirinto di dicembre del Magistero</p>
+    <h1>Le Quattro Porte di Natale</h1>
+  </header>
+
+  <p class="storia">Stanotte qualcuno ha spento tutte le lucine del Magistero. Nella neve, tredici paia di impronte.<br><strong>Una porta a settimana, fino a Natale.</strong></p>
+
+  <div id="continua" hidden>
+    <p style="text-align:center">Bentornato, <strong id="giaNome"></strong>!</p>
+    <div class="scelte">
+      <button id="btnContinua">Torna al calendario</button>
+      <button id="btnNuovo" class="pericolo">Non sono io: ricomincia da zero</button>
+    </div>
+  </div>
+
+  <form id="nuovo" hidden autocomplete="off">
+    <p><label for="nome" class="nota">Nome e cognome (come nel modulo delle consegne: i codici dipendono da questo)</label><br><input type="text" id="nome" maxlength="40" required></p>
+    <p class="nota" style="text-align:center">Scegli il tuo dipartimento</p>
+    <div class="scelte" id="case">
+      <button type="button" data-casa="Auror">Auror</button>
+      <button type="button" data-casa="Spezzaincantesimi">Spezzaincantesimi</button>
+      <button type="button" data-casa="Magizoologia">Magizoologia</button>
+    </div>
+    <p class="nota" id="errore" hidden>Prima scrivi il tuo nome, poi scegli il dipartimento.</p>
+  </form>
+</main>
+<script>
+  N.stanza({ tipo: 'neutra' });
+  const nomeSalvato = N.S.leggi('nome');
+  if (nomeSalvato) {
+    document.getElementById('continua').hidden = false;
+    document.getElementById('giaNome').textContent = nomeSalvato;
+  } else document.getElementById('nuovo').hidden = false;
+
+  document.getElementById('btnContinua').onclick = () => N.vai('Calendario.html');
+  document.getElementById('btnNuovo').onclick = async () => {
+    const r = await N.popup('Ricominciare?', '<p>Tutto ciò che hai fatto su questo dispositivo andrà perduto.</p>',
+      [{ testo: 'Sì, ricomincia', classe: 'pericolo', valore: 1 }, { testo: 'No', valore: 0 }]);
+    if (r) { N.S.azzera(); location.reload(); }
+  };
+  // scelto il dipartimento si va subito al calendario delle porte
+  document.querySelectorAll('#case button').forEach(b => b.onclick = () => {
+    const n = document.getElementById('nome').value.trim();
+    if (!n) { document.getElementById('errore').hidden = false; N.suono('no'); document.getElementById('nome').focus(); return; }
+    N.S.scrivi('nome', n); N.S.scrivi('casa', b.dataset.casa);
+    N.suono('clic'); N.vai('Calendario.html');
+  });
+  document.getElementById('nuovo').onsubmit = (e) => e.preventDefault();
+</script>
+
+</body>
+</html>

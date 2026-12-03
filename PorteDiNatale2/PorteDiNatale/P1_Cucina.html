@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Cucina del Magistero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=1">
+<script src="assets/natale.js?v=1"></script>
+</head>
+<body>
+<style>
+  .stanze{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:20px 0}
+  .stanze button{min-height:92px; display:flex; flex-direction:column; justify-content:center; text-align:center; align-items:center}
+  .stanze .icona{font-size:30px; line-height:1.1}
+  .stanze .fatto{font-size:13.5px}
+  .stanze button.ok-stanza{border-color:var(--verde)}
+  @media (max-width:360px){ .stanze{grid-template-columns:1fr} }
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta I</p>
+    <h1>La Cucina</h1>
+  </header>
+  <p class="storia">Farina ovunque, pentole rovesciate, biscotti morsicati. Le impronte si dividono in tre direzioni.</p>
+  <div class="stanze" id="stanze"></div>
+  <div class="scelte" id="altro"></div>
+  <div class="scelte indietro"><button id="porta">Torna alla Porta Rossa</button></div>
+</main>
+<script>
+  const STANZE = [
+    { pag: 'P1_Dispensa.html', icona: '🥛', nome: 'La Dispensa', giochi: ['brocche'] },
+    { pag: 'P1_Stalla.html',   icona: '🐑', nome: 'La Stalla',   giochi: ['impronte'] },
+    { pag: 'P1_Salone.html',   icona: '🎄', nome: 'Il Salone',   giochi: ['albero', 'carillon'] }
+  ];
+  const PRIMA = ['ghirlanda', 'brocche', 'impronte', 'albero', 'carillon'];
+  if (N.stanza({ richiede: () => N.risolto('ghirlanda') })) {
+    const box = document.getElementById('stanze');
+    STANZE.forEach(s => {
+      const b = document.createElement('button');
+      const tutti = s.giochi.every(N.risolto);
+      if (tutti) b.classList.add('ok-stanza');
+      b.innerHTML = `<span class="icona">${s.icona}</span>${s.nome}${tutti ? '<span class="fatto ok">✓</span>' : ''}`;
+      b.onclick = () => N.vai(s.pag); box.appendChild(b);
+    });
+    const altro = document.getElementById('altro');
+    const c = document.createElement('button'); c.className = 'oro';
+    const n = PRIMA.filter(N.risolto).length;
+    c.innerHTML = `🔥 Il Camino <span class="nota">(lucine: ${n} su 5)</span>`;
+    c.onclick = () => n === 5 ? N.vai('P1_Camino.html')
+      : N.popup('', '<p style="text-align:center">Dal camino una vocina: «Torna quando avrai riacceso cinque lucine!»</p>');
+    altro.appendChild(c);
+    const t = document.createElement('button'); t.className = 'pericolo';
+    t.textContent = 'Apri la credenza che tintinna';
+    t.onclick = () => N.trappola('credenza', 'Valanga di pentole!',
+      '<p>Pottaskefill, il Raschiapentole, era nascosto lì dentro. Ti rovescia addosso tutte le pentole del Magistero.</p>');
+    altro.appendChild(t);
+    document.getElementById('porta').onclick = () => N.vai('P1_Porta.html');
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Il Camino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=1">
+<script src="assets/natale.js?v=1"></script>
+</head>
+<body>
+<style>
+  .bilancia{text-align:center; font-size:15.5px; margin:8px 0}
+  .bilancia .asta{font-size:46px; line-height:1; display:inline-block; transition:transform .4s}
+  .calze{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; width:min(330px,88vw); margin:12px auto}
+  .calze button{padding:6px 0 4px; text-align:center; font-size:34px; line-height:1.1; border-left-width:2px; display:flex; flex-direction:column; align-items:center}
+  .calze button .lato{font-size:13px; font-weight:800; min-height:18px}
+  .calze button.sx{border-color:var(--rosso); background:var(--rosso-chiaro)}
+  .calze button.dx{border-color:var(--blu); background:#E3EEFF}
+  .calze.scegli button{border-color:var(--oro); border-style:dashed}
+  .pesate{text-align:center; font-weight:800}
+  .domanda{margin-top:20px}
+  .pergamena{margin-top:22px; padding:18px 16px; background:#fff; border:3px solid var(--oro); border-radius:18px}
+  table.codici{width:100%; border-collapse:collapse; margin:14px 0; font-size:16px}
+  table.codici td{padding:7px 4px; border-bottom:1px solid var(--linea); vertical-align:top}
+  table.codici td.codice{font-weight:900; white-space:nowrap; text-align:right; letter-spacing:.06em}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta I · la cucina</p>
+    <h1>Il Camino</h1>
+  </header>
+  <p class="storia">Nove calze appese. In una sola Stúfur ha messo il carbone, più pesante dei dolci.</p>
+
+  <section class="gioco" id="g">
+    <h2>La calza col carbone</h2>
+    <p class="regole">Tocca una calza per metterla sul piatto <b style="color:var(--rosso)">S</b> o <b style="color:var(--blu)">D</b>. Hai solo <strong>due pesate</strong>.</p>
+    <div class="bilancia"><span class="asta" id="asta">⚖️</span><br><span id="esito">&nbsp;</span></div>
+    <p class="pesate" id="pesate"></p>
+    <div class="calze" id="calze"></div>
+    <div class="comandi">
+      <button class="piccolo oro" id="pesa">Pesa</button>
+      <button class="piccolo" id="indica">Indica la calza col carbone</button>
+    </div>
+  </section>
+
+  <div id="finale" hidden>
+    <p class="storia">Le tue sei lucine, in fila sul camino:</p>
+    <div id="filo"></div>
+    <div class="domanda" id="domanda">
+      <p class="storia">Stúfur sbuca dalla cappa: «Indovina che cosa abbiamo rubato!»</p>
+      <p><input type="text" id="risposta" maxlength="20" placeholder="La risposta" autocomplete="off"></p>
+      <div class="scelte" style="margin:10px 0 0"><button class="oro" id="rispondi">Rispondi a Stúfur</button></div>
+    </div>
+    <div class="pergamena" id="pergamena" hidden></div>
+  </div>
+
+  <div class="scelte indietro"><button id="torna">Torna in cucina</button></div>
+</main>
+<script>
+  const H_PAROLA = '1jcvexnshcw';
+  const PRIMA = ['ghirlanda', 'brocche', 'impronte', 'albero', 'carillon'];
+  let lato = Array(9).fill(0), cand = [0,1,2,3,4,5,6,7,8], pesate = 0, scegli = false;
+  if (N.stanza({ richiede: () => PRIMA.every(N.risolto) })) {
+    const box = document.getElementById('calze'), g = document.getElementById('g');
+    const bt = lato.map((_, i) => {
+      const b = document.createElement('button'); b.innerHTML = `🧦<span class="lato"></span>`;
+      b.setAttribute('aria-label', 'Calza ' + (i + 1)); b.onclick = () => tocca(i); box.appendChild(b); return b;
+    });
+    function disegna() {
+      bt.forEach((b, i) => {
+        b.className = lato[i] === 1 ? 'sx' : lato[i] === 2 ? 'dx' : '';
+        b.querySelector('.lato').textContent = lato[i] === 1 ? 'S' : lato[i] === 2 ? 'D' : (i + 1);
+      });
+      box.classList.toggle('scegli', scegli);
+      document.getElementById('pesate').textContent = `Pesate fatte: ${pesate} su 2`;
+      document.getElementById('pesa').disabled = pesate >= 2 || scegli;
+      document.getElementById('indica').textContent = scegli ? 'Annulla' : 'Indica la calza col carbone';
+    }
+    function tocca(i) {
+      if (N.risolto('calze')) return;
+      if (scegli) { indica(i); return; }
+      lato[i] = (lato[i] + 1) % 3; N.suono('clic'); disegna();
+    }
+    // il carbone "si sposta" finché le pesate lo permettono: vince solo chi ragiona
+    function pesa() {
+      const S = lato.map((v, i) => v === 1 ? i : -1).filter(i => i >= 0);
+      const D = lato.map((v, i) => v === 2 ? i : -1).filter(i => i >= 0);
+      if (!S.length || S.length !== D.length) {
+        N.suono('no'); N.popup('', '<p style="text-align:center">Metti lo <strong>stesso numero</strong> di calze su ciascun piatto.</p>'); return;
+      }
+      const opz = [
+        { c: cand.filter(x => S.includes(x)), t: 'Pende a sinistra!', r: -14 },
+        { c: cand.filter(x => D.includes(x)), t: 'Pende a destra!', r: 14 },
+        { c: cand.filter(x => !S.includes(x) && !D.includes(x)), t: 'In equilibrio.', r: 0 }
+      ];
+      const max = Math.max(...opz.map(o => o.c.length));
+      const scelte = opz.filter(o => o.c.length === max);
+      const o = scelte[Math.floor(Math.random() * scelte.length)];
+      cand = o.c; pesate++;
+      document.getElementById('asta').style.transform = `rotate(${o.r}deg)`;
+      document.getElementById('esito').textContent = `${pesate}ª pesata: ${o.t}`;
+      N.nota(o.r ? 330 : 660, .3, 0, 'triangle', .1);
+      lato = Array(9).fill(0); disegna();
+    }
+    function indica(i) {
+      if (cand.length === 1 && cand[0] === i) { vinto(); return; }
+      N.suono('no');
+      N.popup('Solo dolci!', '<p style="text-align:center">La calza n. ' + (i + 1) + ' è piena di caramelle. Stúfur ridacchia e rimescola le calze.</p>', [{ testo: 'Riprova' }])
+        .then(() => { cand = [0,1,2,3,4,5,6,7,8]; pesate = 0; scegli = false; lato = Array(9).fill(0);
+          document.getElementById('asta').style.transform = ''; document.getElementById('esito').innerHTML = '&nbsp;'; disegna(); });
+    }
+    function vinto() {
+      scegli = false; lato = Array(9).fill(0); disegna();
+      document.querySelectorAll('#g .comandi, #pesate').forEach(e => e.hidden = true);
+      N.sigilla('calze', g, 'Il carbone finisce nel fuoco.');
+      mostraFinale();
+    }
+    function mostraFinale() {
+      document.getElementById('finale').hidden = false;
+      document.getElementById('filo').innerHTML = N.lucineHtml();
+      if (N.fatto('fine')) pergamena();
+    }
+    function pergamena() {
+      document.getElementById('domanda').hidden = true;
+      const righe = N.ORDINE.map(x => `<tr><td>${N.GIOCHI[x].nome}<br><span class="nota">${N.GIOCHI[x].stanza}</span></td><td class="codice">${N.codice(x)}</td></tr>`).join('');
+      const cadute = parseInt(N.S.leggi('p1_cadute') || '0', 10) || 0;
+      const p = document.getElementById('pergamena'); p.hidden = false;
+      p.innerHTML = `<p class="storia">«Lucine!» Stúfur sbuffa e ti lancia un sacchetto. Dentro, la prima manciata di lucine del Magistero.</p>
+        <p><strong>${N.nome()}</strong> · ${N.casa()}<br><span class="nota">Parola: LUCINE · Visite in infermeria: ${cadute}</span></p>
+        <table class="codici">${righe}</table>
+        <p>Manda alla <strong>Voce del Magistero</strong>, in privato, la parola e i sei codici (va bene uno screenshot). Poi commenta «fatto» sotto il post.</p>`;
+      N.S.scrivi('p1_fine', '1');
+    }
+    document.getElementById('pesa').onclick = pesa;
+    document.getElementById('indica').onclick = () => { scegli = !scegli; disegna(); };
+    document.getElementById('rispondi').onclick = () => {
+      const r = document.getElementById('risposta').value;
+      if (N.verifica(r, H_PAROLA)) { N.segna('fine'); N.suono('ok'); pergamena(); }
+      else { N.suono('no'); N.popup('', '<p style="text-align:center">Stúfur scuote la testa. «Guarda meglio le tue lucine!»</p>'); }
+    };
+    document.getElementById('torna').onclick = () => N.vai('P1_Cucina.html');
+    disegna();
+    if (N.risolto('calze')) vinto();
+  }
+</script>
+
+</body>
+</html>

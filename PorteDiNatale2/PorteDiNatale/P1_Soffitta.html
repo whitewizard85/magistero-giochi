@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Soffitta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=1">
+<script src="assets/natale.js?v=1"></script>
+</head>
+<body>
+<style>
+  .campane{display:grid; grid-template-columns:1fr 1fr; gap:12px; width:min(300px,80vw); margin:16px auto 8px}
+  .campane button{aspect-ratio:1; text-align:center; font-size:44px; padding:0; border:4px solid var(--c); background:#fff; border-radius:24px; transition:background .1s, transform .1s, box-shadow .1s}
+  .campane button.suona{background:var(--c); transform:scale(1.06); box-shadow:0 0 24px 6px var(--c)}
+  .campane button:hover{transform:none; background:#fff}
+  .campane button.suona:hover{background:var(--c)}
+  .punti{display:flex; gap:6px; justify-content:center; margin:6px 0}
+  .punti i{width:14px; height:14px; border-radius:50%; background:#E8E2DA; display:inline-block}
+  .punti i.on{background:var(--verde)}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta I · il salone</p>
+    <h1>La Soffitta</h1>
+  </header>
+  <p class="storia">Dietro il vetro della finestrella, Gluggagægir ti spia. Sul baule, un vecchio carillon a quattro campane.</p>
+
+  <section class="gioco" id="g">
+    <h2>Il carillon</h2>
+    <p class="regole">Ascolta e ripeti la melodia. Arriva a <strong>sei note</strong>.</p>
+    <div class="punti" id="punti"></div>
+    <div class="campane" id="campane"></div>
+    <p class="nota" style="text-align:center" id="msg"></p>
+    <div class="comandi"><button class="piccolo oro" id="via">Carica il carillon</button></div>
+  </section>
+
+  <div class="scelte indietro"><button id="torna">Scendi nel salone</button></div>
+</main>
+<script>
+  const NOTE = [523, 659, 784, 988], COL = ['#E63946', '#2A9D8F', '#F4A300', '#3A86FF'], ICO = ['🔔', '🔔', '🔔', '🔔'];
+  const META = 6, INIZIO = 3;
+  let seq = [], lung = INIZIO, pos = 0, ascolta = false;
+  if (N.stanza({ richiede: () => N.risolto('ghirlanda') && N.ha('lanterna') })) {
+    const box = document.getElementById('campane'), g = document.getElementById('g'), msg = document.getElementById('msg');
+    const bt = NOTE.map((f, i) => {
+      const b = document.createElement('button'); b.style.setProperty('--c', COL[i]); b.textContent = ICO[i];
+      b.setAttribute('aria-label', 'Campana ' + (i + 1)); b.onclick = () => premi(i); box.appendChild(b); return b;
+    });
+    const punti = document.getElementById('punti');
+    function disegnaPunti() { punti.innerHTML = Array.from({ length: META }, (_, i) => `<i class="${i < lung || N.risolto('carillon') ? 'on' : ''}"></i>`).join(''); }
+    function accendi(i, d = 380) { bt[i].classList.add('suona'); N.nota(NOTE[i], .5, 0, 'triangle', .14); setTimeout(() => bt[i].classList.remove('suona'), d); }
+    const pausa = (ms) => new Promise(r => setTimeout(r, ms));
+    async function suonaSeq() {
+      ascolta = false; msg.textContent = 'Ascolta…';
+      await pausa(500);
+      for (let k = 0; k < lung; k++) { accendi(seq[k]); await pausa(620); }
+      pos = 0; ascolta = true; msg.textContent = 'Tocca a te.';
+    }
+    function nuova() { seq = Array.from({ length: META }, () => Math.floor(Math.random() * 4)); lung = INIZIO; disegnaPunti(); suonaSeq(); }
+    function premi(i) {
+      if (!ascolta || N.risolto('carillon')) return;
+      accendi(i, 220);
+      if (seq[pos] !== i) {
+        ascolta = false; N.suono('no'); msg.textContent = 'Stonato! Gluggagægir ride. Si ricomincia.';
+        setTimeout(nuova, 1400); return;
+      }
+      pos++;
+      if (pos === lung) {
+        ascolta = false;
+        if (lung === META) { vinto(); return; }
+        lung++; disegnaPunti(); setTimeout(suonaSeq, 700);
+      }
+    }
+    function vinto() {
+      msg.textContent = ''; disegnaPunti();
+      document.getElementById('via').hidden = true;
+      N.sigilla('carillon', g, 'Gluggagægir scappa dalla finestra.');
+    }
+    document.getElementById('via').onclick = () => { document.getElementById('via').textContent = 'Ricomincia da capo'; nuova(); };
+    document.getElementById('torna').onclick = () => N.vai('P1_Salone.html');
+    disegnaPunti();
+    if (N.risolto('carillon')) vinto();
+  }
+</script>
+
+</body>
+</html>

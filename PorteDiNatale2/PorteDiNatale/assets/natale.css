@@ -1,0 +1,122 @@
+/* Le Quattro Porte di Natale — stile condiviso (chiaro e festoso) */
+:root{
+  --neve:#FFFBF4; --panna:#FFF3E2; --carta:#FFFFFF;
+  --inchiostro:#24303C; --grigio:#5E6B78; --linea:#F0DCC4;
+  --rosso:#D62839; --rosso-chiaro:#FFE3E5; --verde:#1F8A5B; --verde-chiaro:#DFF5EA;
+  --oro:#E9A100; --oro-chiaro:#FFF2CC; --blu:#3A86FF;
+  --raggio:12px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; background:var(--neve)}
+[hidden]{display:none !important}
+body{
+  margin:0; min-height:100vh; color:var(--inchiostro);
+  font-family:"Nunito",system-ui,sans-serif; font-size:18px; line-height:1.55;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(214,40,57,.07) 0 120px, transparent 121px),
+    radial-gradient(circle at 88% 42%, rgba(31,138,91,.07) 0 150px, transparent 151px),
+    radial-gradient(circle at 30% 85%, rgba(233,161,0,.08) 0 130px, transparent 131px),
+    linear-gradient(180deg,#FFFBF4 0%,#FFF1E4 100%);
+  background-attachment:fixed; overflow-x:hidden;
+}
+main{position:relative; z-index:1; max-width:640px; margin:0 auto; padding:104px 18px 80px}
+a{color:var(--rosso)}
+
+/* festone di lucine */
+.festone{position:fixed; top:0; left:0; right:0; height:44px; z-index:30; pointer-events:none}
+.festone svg{position:absolute; inset:0; width:100%; height:40px}
+.lampadina{
+  position:absolute; top:10px; width:12px; height:18px; margin-left:-6px;
+  border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+  background:var(--c); box-shadow:0 0 10px 3px var(--c);
+  animation:brilla 1.8s ease-in-out infinite alternate;
+}
+.lampadina::before{content:""; position:absolute; top:-5px; left:3px; width:6px; height:6px; background:#2F4F3A; border-radius:2px}
+.lampadina:nth-child(even){top:18px}
+@keyframes brilla{from{opacity:.45; box-shadow:0 0 2px 0 var(--c)}to{opacity:1; box-shadow:0 0 14px 4px var(--c)}}
+
+/* neve */
+.neve{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden}
+.neve i{position:absolute; top:-12px; border-radius:50%; background:#fff; box-shadow:0 0 3px rgba(150,170,190,.7); animation:cade linear infinite}
+@keyframes cade{to{transform:translate(30px,105vh)}}
+@media (prefers-reduced-motion: reduce){ .lampadina{animation:none} .neve{display:none} }
+
+/* titolo della stanza */
+.titolo{margin:8px 0 22px; text-align:center}
+.titolo .luogo{font-size:15px; color:var(--verde); margin:0 0 2px; font-weight:700; letter-spacing:.06em; text-transform:uppercase}
+.titolo h1{
+  font-family:"Mountains of Christmas",Georgia,serif; font-weight:700; margin:0;
+  font-size:clamp(38px,10vw,56px); line-height:1.02; color:var(--rosso);
+  text-shadow:0 2px 0 #fff, 0 3px 0 rgba(214,40,57,.18);
+}
+p{margin:0 0 1em}
+.storia{font-size:18.5px; text-align:center}
+.nota{color:var(--grigio); font-size:15.5px}
+.ok{color:var(--verde); font-weight:800}
+.avviso{border-left:4px solid var(--oro); padding:10px 14px; margin:18px 0; background:var(--oro-chiaro); border-radius:0 var(--raggio) var(--raggio) 0}
+
+/* scelte */
+.scelte{display:flex; flex-direction:column; gap:10px; margin:22px 0}
+button,.bottone{
+  font:inherit; font-size:17px; font-weight:700; color:var(--inchiostro); text-align:left; cursor:pointer;
+  background:var(--carta); border:2px solid var(--linea); border-left:6px solid var(--verde);
+  border-radius:var(--raggio); padding:12px 16px; text-decoration:none; display:block;
+  box-shadow:0 2px 0 rgba(0,0,0,.04); transition:transform .1s, border-color .15s, background .15s;
+}
+button:hover,.bottone:hover{background:var(--verde-chiaro); transform:translateY(-1px)}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blu); outline-offset:2px}
+button.pericolo{border-left-color:var(--rosso)}
+button.pericolo:hover{background:var(--rosso-chiaro)}
+button.oro{border-left-color:var(--oro)}
+button.oro:hover{background:var(--oro-chiaro)}
+button:disabled{opacity:.45; cursor:not-allowed; transform:none}
+button.piccolo{font-size:15px; padding:7px 12px; display:inline-block}
+
+input[type=text]{
+  font:inherit; font-size:18px; color:var(--inchiostro); background:#fff;
+  border:2px solid var(--linea); border-radius:var(--raggio); padding:10px 12px; width:100%;
+}
+
+/* riquadro di gioco */
+.gioco{margin:26px 0; padding:18px 16px 20px; background:var(--carta); border:2px solid var(--linea); border-radius:18px; box-shadow:0 6px 20px rgba(214,40,57,.06)}
+.gioco h2{font-family:"Mountains of Christmas",Georgia,serif; font-weight:700; font-size:30px; margin:0 0 4px; color:var(--verde); text-align:center}
+.gioco .regole{font-size:16px; text-align:center; color:var(--grigio)}
+.gioco.risolto{border-color:var(--verde)}
+.comandi{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px}
+.sigillo{
+  margin-top:16px; padding:12px 14px; border:2px dashed var(--verde); border-radius:var(--raggio);
+  background:var(--verde-chiaro); font-size:15.5px; display:flex; gap:12px; align-items:center;
+}
+
+/* lampadine con lettera */
+.filo{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:14px 0; padding-top:10px; border-top:2px solid #2F4F3A}
+.bulbo{
+  --c:#ccc; flex:none; width:38px; height:50px; display:inline-flex; align-items:center; justify-content:center;
+  border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; background:#E8E2DA; color:transparent;
+  font-weight:900; font-size:20px; position:relative; margin-top:6px;
+}
+.bulbo::before{content:""; position:absolute; top:-8px; left:13px; width:12px; height:9px; background:#2F4F3A; border-radius:3px}
+.bulbo.acceso{background:var(--c); color:#fff; box-shadow:0 0 16px 4px var(--c); text-shadow:0 1px 2px rgba(0,0,0,.35)}
+
+/* popup */
+.velo{position:fixed; inset:0; background:rgba(36,48,60,.45); z-index:50; display:flex; align-items:center; justify-content:center; padding:18px; backdrop-filter:blur(2px)}
+.finestra{max-width:520px; width:100%; background:#fff; border-radius:18px; border-top:8px solid var(--verde); padding:20px 18px; max-height:86vh; overflow:auto; box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.finestra.trappola{border-top-color:var(--rosso)}
+.finestra h3{font-family:"Mountains of Christmas",Georgia,serif; font-weight:700; font-size:30px; margin:0 0 8px; color:var(--rosso); text-align:center}
+.finestra .scelte{margin:18px 0 0}
+.lista{list-style:none; padding:0; margin:0 0 12px}
+.lista li{padding:6px 0; border-bottom:1px solid var(--linea)}
+
+/* calza */
+.calza-apri{position:absolute; right:14px; top:52px; z-index:40; width:auto; font-size:15px; padding:7px 12px; border-left-color:var(--rosso)}
+
+.indietro{margin-top:30px}
+.scossa{animation:scossa .5s}
+@keyframes scossa{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion: reduce){ .scossa{animation:none} }
+
+/* immagini */
+figure.scena{margin:0 0 22px; border-radius:18px; overflow:hidden; border:4px solid #fff; box-shadow:0 6px 20px rgba(0,0,0,.1); background:var(--panna); aspect-ratio:2/1}
+figure.scena img{display:block; width:100%; height:100%; object-fit:cover}
+.finestra figure.scena{margin:0 0 14px}

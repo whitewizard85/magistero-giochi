@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Stalla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=1">
+<script src="assets/natale.js?v=1"></script>
+</head>
+<body>
+<style>
+  .campo{display:grid; grid-template-columns:repeat(8,1fr); gap:3px; width:min(380px,92vw); margin:14px auto 6px}
+  .campo span{aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:clamp(16px,4.6vw,22px); border-radius:6px}
+  .campo .orma{background:#fff; border:2px solid #E3EAF2; color:#5B4636}
+  .campo .gh{background:#CDEBFA; border:2px solid #9BD3F0; font-size:clamp(14px,4vw,19px)}
+  .campo .doppia{color:var(--rosso)}
+  .campo button.uscita{padding:0; aspect-ratio:1; text-align:center; border:2px solid var(--oro); border-radius:50%; background:var(--oro-chiaro); color:var(--inchiostro); font-size:15px}
+  .campo .start{font-size:20px}
+  .legenda{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; font-size:15px; color:var(--grigio)}
+  .legenda b{color:#5B4636} .legenda b.r{color:var(--rosso)}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta I · la cucina</p>
+    <h1>La Stalla</h1>
+  </header>
+  <p class="storia">Stekkjarstaur, quello con le gambe di legno, è scappato dalla stalla. Da dove è uscito dal recinto?</p>
+
+  <section class="gioco" id="g">
+    <h2>Le impronte storte</h2>
+    <p class="regole">Parti dalla porta 🚪 e segui le impronte. Tocca l'uscita giusta.</p>
+    <div class="legenda"><span><b>→</b> un passo</span><span><b class="r">⇉</b> salto di due</span><span>🧊 scivoli dritto</span></div>
+    <div class="campo" id="campo"></div>
+  </section>
+
+  <div class="scelte indietro"><button id="torna">Torna in cucina</button></div>
+</main>
+<script>
+  const G = [
+    ['R','D','L','U','U','L'],
+    ['D','U','LL','L','R','D'],
+    ['D','L','R','I','U','DD'],
+    ['R','I','U','I','R','U'],
+    ['U','RR','D','U','D','R'],
+    ['L','U','R','RR','U','D']];
+  const FR = { U:'↑', D:'↓', L:'←', R:'→', UU:'⇈', DD:'⇊', LL:'⇇', RR:'⇉', I:'🧊' };
+  // uscite sul recinto: [riga, colonna] nella griglia 8x8 con bordo
+  const USCITE = { A:[0,2], B:[0,5], C:[2,7], D:[5,7], E:[7,6], F:[7,4], G:[3,0], H:[5,0] };
+  const GIUSTA = 'D';
+  if (N.stanza({ richiede: () => N.risolto('ghirlanda') })) {
+    const campo = document.getElementById('campo'), g = document.getElementById('g');
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      const u = Object.entries(USCITE).find(([, p]) => p[0] === r && p[1] === c);
+      if (u) {
+        const b = document.createElement('button'); b.className = 'uscita'; b.textContent = u[0];
+        b.setAttribute('aria-label', 'Uscita ' + u[0]); b.onclick = () => scegli(u[0]); campo.appendChild(b); continue;
+      }
+      const s = document.createElement('span');
+      if (r >= 1 && r <= 6 && c >= 1 && c <= 6) {
+        const t = G[r - 1][c - 1];
+        s.className = t === 'I' ? 'gh' : 'orma' + (t.length === 2 ? ' doppia' : '');
+        s.textContent = FR[t];
+      } else if (r === 7 && c === 2) { s.className = 'start'; s.textContent = '🚪'; }
+      campo.appendChild(s);
+    }
+    function scegli(x) {
+      if (N.risolto('impronte')) return;
+      if (x !== GIUSTA) {
+        N.trappola('cumulo', 'Nel cumulo!', '<p>Dietro quell\'uscita c\'è un cumulo di neve alto due metri. Ci sprofondi fino al cappello.</p>');
+        return;
+      }
+      vinto(true);
+    }
+    function vinto(nuovo) {
+      N.sigilla('impronte', g, 'Accanto all\'uscita D trovi una lanterna caduta.');
+      if (nuovo && !N.ha('lanterna')) { N.prendi('lanterna'); N.popup('Una lanterna!', '<p style="text-align:center">🏮<br>Stekkjarstaur l\'ha persa scappando. La metti nella calza.</p>'); }
+    }
+    document.getElementById('torna').onclick = () => N.vai('P1_Cucina.html');
+    if (N.risolto('impronte')) vinto(false);
+  }
+</script>
+
+</body>
+</html>

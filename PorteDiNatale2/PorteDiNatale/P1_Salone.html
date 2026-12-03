@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Il Salone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=1">
+<script src="assets/natale.js?v=1"></script>
+</head>
+<body>
+<style>
+  .albero{position:relative; width:min(320px,86vw); margin:10px auto 0; padding:58px 34px 26px}
+  .albero::before{content:""; position:absolute; inset:0 0 18px; background:linear-gradient(#3DAA6A,#1F7A47); clip-path:polygon(50% 0,100% 100%,0 100%); border-radius:8px; z-index:0}
+  .albero::after{content:""; position:absolute; left:50%; bottom:0; width:44px; height:22px; margin-left:-22px; background:#8B5A2B; border-radius:0 0 6px 6px}
+  .albero .stella{position:absolute; left:50%; top:-26px; transform:translateX(-50%); font-size:40px; z-index:2; filter:drop-shadow(0 0 8px #F4A300)}
+  .griglia{position:relative; z-index:1; display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .griglia button{aspect-ratio:1; padding:0; border-radius:50%; border:3px dashed rgba(255,255,255,.7); background:rgba(255,255,255,.18); box-shadow:none}
+  .griglia button:hover{transform:none; background:rgba(255,255,255,.3)}
+  .griglia button.p{border:3px solid #fff; background:radial-gradient(circle at 35% 30%,#fff 0 12%,var(--c) 13%); box-shadow:0 3px 0 rgba(0,0,0,.18)}
+  .griglia button.fissa{border-color:#FFE27A; cursor:default}
+  .griglia button:nth-child(4n+2){margin-right:6px} .griglia button:nth-child(4n+3){margin-left:6px}
+  .griglia button:nth-child(n+5):nth-child(-n+8){margin-bottom:6px} .griglia button:nth-child(n+9):nth-child(-n+12){margin-top:6px}
+  .colori{display:flex; justify-content:center; gap:10px; margin-top:10px}
+  .colori i{width:22px; height:22px; border-radius:50%; background:var(--c); display:inline-block; border:2px solid #fff; box-shadow:0 0 0 1px #ccc}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta I · la cucina</p>
+    <h1>Il Salone</h1>
+  </header>
+  <p class="storia">Þvörusleikir ha giocato a palle di neve con le palline dell'albero.</p>
+
+  <section class="gioco" id="g">
+    <h2>L'albero in disordine</h2>
+    <p class="regole">In ogni riga, colonna e riquadro 2×2: i quattro colori, una volta sola.<br>Tocca un posto per cambiare pallina.</p>
+    <div class="albero"><span class="stella">⭐</span><div class="griglia" id="griglia"></div></div>
+    <div class="colori"><i style="--c:#E63946"></i><i style="--c:#F4A300"></i><i style="--c:#3A86FF"></i><i style="--c:#FF5FA2"></i></div>
+  </section>
+
+  <div class="scelte">
+    <button class="oro" id="scala">🪜 Sali la scala verso la soffitta</button>
+  </div>
+  <div class="scelte indietro"><button id="torna">Torna in cucina</button></div>
+</main>
+<script>
+  const COL = ['#E63946', '#F4A300', '#3A86FF', '#FF5FA2'];
+  const DATI0 = [[0,1,-1,-1],[-1,3,-1,-1],[-1,-1,-1,2],[-1,-1,1,-1]];
+  const SOL = [[0,1,2,3],[2,3,0,1],[1,0,3,2],[3,2,1,0]];
+  let st = DATI0.map(r => r.slice());
+  if (N.stanza({ richiede: () => N.risolto('ghirlanda') })) {
+    const gr = document.getElementById('griglia'), g = document.getElementById('g');
+    const bt = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const b = document.createElement('button'); b.setAttribute('aria-label', `Riga ${r + 1}, colonna ${c + 1}`);
+      if (DATI0[r][c] >= 0) b.classList.add('fissa');
+      b.onclick = () => {
+        if (DATI0[r][c] >= 0 || N.risolto('albero')) return;
+        st[r][c] = st[r][c] === 3 ? -1 : st[r][c] + 1; N.suono('clic'); disegna(); controlla();
+      };
+      gr.appendChild(b); bt.push(b);
+    }
+    function disegna() {
+      bt.forEach((b, i) => { const v = st[i >> 2][i & 3]; b.classList.toggle('p', v >= 0); if (v >= 0) b.style.setProperty('--c', COL[v]); });
+    }
+    function controlla() {
+      if (st.every((r, i) => r.every((v, j) => v === SOL[i][j]))) vinto();
+    }
+    function vinto() { st = SOL.map(r => r.slice()); disegna(); N.sigilla('albero', g, 'La stella in cima si accende.'); }
+    document.getElementById('scala').onclick = async () => {
+      if (N.ha('lanterna')) { N.vai('P1_Soffitta.html'); return; }
+      const r = await N.popup('', '<p style="text-align:center">Lassù è buio pesto. Non vedi nemmeno i gradini.</p>',
+        [{ testo: 'Sali comunque, a tentoni', classe: 'pericolo', valore: 1 }, { testo: 'Meglio cercare una luce', valore: 0 }]);
+      if (r) N.trappola('buio', 'Un gradino in meno', '<p>Il settimo gradino non c\'è. Il pavimento del salone, invece, sì.</p>');
+    };
+    document.getElementById('torna').onclick = () => N.vai('P1_Cucina.html');
+    if (N.risolto('albero')) vinto(); else disegna();
+  }
+</script>
+
+</body>
+</html>
