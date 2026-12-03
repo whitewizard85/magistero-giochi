@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Porta Rossa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=1">
+<script src="assets/natale.js?v=1"></script>
+</head>
+<body>
+<style>
+  .corona{position:relative; width:min(300px,82vw); aspect-ratio:1; margin:12px auto 4px}
+  .corona .anello{position:absolute; inset:14%; border-radius:50%; border:22px solid #2E7D4F; box-shadow:inset 0 0 0 4px #1F5E3A, 0 0 0 4px #1F5E3A}
+  .corona .fiocco{position:absolute; left:50%; bottom:2%; transform:translateX(-50%); font-size:42px; line-height:1}
+  .corona button.luce{
+    position:absolute; width:46px; height:58px; margin:-29px 0 0 -23px; padding:0; border:3px solid #2F4F3A;
+    border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; background:#E8E2DA; box-shadow:none; transition:background .2s, box-shadow .2s;
+  }
+  .corona button.luce.on{background:var(--c); box-shadow:0 0 18px 6px var(--c)}
+  .corona button.luce:hover{transform:none}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta I</p>
+    <h1>La Porta Rossa</h1>
+  </header>
+  <p class="storia">Hurðaskellir, lo Sbattiporte, l'ha chiusa con un colpo tale da spegnere la ghirlanda.</p>
+
+  <section class="gioco" id="g">
+    <h2>La ghirlanda spenta</h2>
+    <p class="regole">Tocca una lucina: cambiano lei e le due vicine.<br>Accendile tutte e otto.</p>
+    <div class="corona" id="corona"><div class="anello"></div><div class="fiocco">🎀</div></div>
+    <p class="nota" style="text-align:center" id="mosse"></p>
+    <div class="comandi"><button class="piccolo" id="ricomincia">Ricomincia</button></div>
+  </section>
+
+  <div class="scelte" id="avanti" hidden><button class="oro" id="entra">Apri la porta ed entra</button></div>
+  <div class="scelte indietro"><button id="cal">Torna al calendario</button></div>
+</main>
+<script>
+  const INIZIO = [0,1,1,1,0,0,0,1];
+  const COL = ['#E63946','#2A9D8F','#F4A300','#3A86FF','#FF5FA2','#7B2CBF','#E63946','#2A9D8F'];
+  let stato = INIZIO.slice(), mosse = 0;
+  if (N.stanza({ tipo: 'porta' })) {
+    const corona = document.getElementById('corona'), g = document.getElementById('g');
+    const luci = [];
+    for (let i = 0; i < 8; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 4;
+      const b = document.createElement('button'); b.className = 'luce';
+      b.style.left = (50 + 36 * Math.cos(a)) + '%'; b.style.top = (50 + 36 * Math.sin(a)) + '%';
+      b.style.setProperty('--c', COL[i]); b.setAttribute('aria-label', 'Lucina ' + (i + 1));
+      b.onclick = () => premi(i); corona.appendChild(b); luci.push(b);
+    }
+    function disegna() {
+      luci.forEach((b, i) => b.classList.toggle('on', !!stato[i]));
+      document.getElementById('mosse').textContent = mosse ? `Tocchi: ${mosse}` : '';
+    }
+    function premi(i) {
+      if (N.risolto('ghirlanda')) return;
+      [i + 7, i, i + 1].forEach(j => stato[j % 8] ^= 1);
+      mosse++; N.suono('clic'); disegna();
+      if (stato.every(x => x)) vinto();
+    }
+    function vinto() {
+      stato = [1,1,1,1,1,1,1,1]; disegna();
+      N.sigilla('ghirlanda', g, 'La porta scatta.');
+      document.getElementById('avanti').hidden = false;
+      document.getElementById('ricomincia').hidden = true;
+    }
+    document.getElementById('ricomincia').onclick = () => { stato = INIZIO.slice(); mosse = 0; disegna(); };
+    document.getElementById('entra').onclick = () => N.vai('P1_Cucina.html');
+    document.getElementById('cal').onclick = () => N.vai('Calendario.html');
+    if (N.risolto('ghirlanda')) vinto(); else disegna();
+  }
+</script>
+
+</body>
+</html>

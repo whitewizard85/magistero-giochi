@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Dispensa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=1">
+<script src="assets/natale.js?v=1"></script>
+</head>
+<body>
+<style>
+  .brocche{display:flex; justify-content:center; align-items:flex-end; gap:16px; margin:18px 0 6px}
+  .brocca{display:flex; flex-direction:column; align-items:center; gap:6px; padding:0; border:none; background:none; box-shadow:none; text-align:center}
+  .brocca:hover{background:none}
+  .vaso{position:relative; width:74px; border:4px solid #3A6EA5; border-top-width:2px; border-radius:6px 6px 18px 18px; background:#D6E8FA; overflow:hidden; transition:transform .15s}
+  .brocca.sel .vaso{transform:translateY(-8px); box-shadow:0 0 0 4px var(--oro)}
+  .latte{position:absolute; left:0; right:0; bottom:0; background:linear-gradient(#FFFFFF,#FFF6E4); border-top:3px solid #E9D9B8; transition:height .3s}
+  .tacche{position:absolute; inset:0; background:repeating-linear-gradient(to top,transparent 0 calc(var(--u) - 1px),rgba(58,110,165,.25) calc(var(--u) - 1px) var(--u))}
+  .brocca .cap{font-size:14px; color:var(--grigio); font-weight:700}
+  .brocca .q{font-size:20px; font-weight:900; color:var(--inchiostro)}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta I · la cucina</p>
+    <h1>La Dispensa</h1>
+  </header>
+  <p class="storia">Giljagaur ha bevuto quasi tutto il latte. Ne restano 8 decilitri, e servono per due budini.</p>
+
+  <section class="gioco" id="g">
+    <h2>Il latte di Natale</h2>
+    <p class="regole">Tocca una brocca, poi quella in cui versare.<br>Fai due parti da <strong>4 dl</strong>.</p>
+    <div class="brocche" id="brocche"></div>
+    <p class="nota" style="text-align:center" id="mosse"></p>
+    <div class="comandi"><button class="piccolo" id="ricomincia">Ricomincia</button></div>
+  </section>
+
+  <div class="scelte">
+    <button class="pericolo" id="ciotola">Bevi dalla ciotola sul davanzale</button>
+  </div>
+  <div class="scelte indietro"><button id="torna">Torna in cucina</button></div>
+</main>
+<script>
+  const CAP = [8, 5, 3], INIZIO = [8, 0, 0], U = 15;
+  let q = INIZIO.slice(), sel = -1, mosse = 0;
+  if (N.stanza({ richiede: () => N.risolto('ghirlanda') })) {
+    const box = document.getElementById('brocche'), g = document.getElementById('g');
+    const el = CAP.map((c, i) => {
+      const b = document.createElement('button'); b.className = 'brocca';
+      b.innerHTML = `<span class="q"></span><span class="vaso" style="height:${c * U + 6}px;--u:${U}px"><span class="latte"></span><span class="tacche"></span></span><span class="cap">da ${c} dl</span>`;
+      b.onclick = () => tocca(i); box.appendChild(b); return b;
+    });
+    function disegna() {
+      el.forEach((b, i) => {
+        b.querySelector('.latte').style.height = (q[i] * U) + 'px';
+        b.querySelector('.q').textContent = q[i];
+        b.classList.toggle('sel', sel === i);
+      });
+      document.getElementById('mosse').textContent = mosse ? `Travasi: ${mosse}` : '';
+    }
+    function tocca(i) {
+      if (N.risolto('brocche')) return;
+      if (sel === -1) { if (q[i] === 0) { N.suono('no'); return; } sel = i; N.suono('clic'); disegna(); return; }
+      if (sel === i) { sel = -1; disegna(); return; }
+      const v = Math.min(q[sel], CAP[i] - q[i]);
+      if (v === 0) { N.suono('no'); sel = -1; disegna(); return; }
+      q[sel] -= v; q[i] += v; sel = -1; mosse++; N.nota(520 + q[i] * 60, .15, 0, 'triangle', .07); disegna();
+      if (q[0] === 4 && q[1] === 4) vinto();
+    }
+    function vinto() {
+      q = [4, 4, 0]; sel = -1; disegna();
+      N.sigilla('brocche', g, 'I budini sono salvi.');
+      document.getElementById('ricomincia').hidden = true;
+    }
+    document.getElementById('ricomincia').onclick = () => { q = INIZIO.slice(); sel = -1; mosse = 0; disegna(); };
+    document.getElementById('ciotola').onclick = () => N.trappola('ciotola', 'Latte acido!',
+      '<p>Era la ciotola segreta di Giljagaur: schiuma vecchia di una settimana. La cucina comincia a girare.</p>');
+    document.getElementById('torna').onclick = () => N.vai('P1_Cucina.html');
+    if (N.risolto('brocche')) vinto(); else disegna();
+  }
+</script>
+
+</body>
+</html>
