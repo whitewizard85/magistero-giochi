@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Albero di Fourier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merienda:wght@600;800&family=Inter:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;1,400;1,600&display=swap">
+<style>
+/* VOICE: festosa ma precisa, lavagna di analisi in una notte di dicembre
+   IDEA: l'albero è una curva chiusa nel piano complesso, ridisegnata da cerchi rotanti
+   PICTURE: catena di epicicli che traccia l'albero, con palline sulla curva ricostruita
+   COLOUR and TYPE: blu notte, verde abete, oro; Merienda per i titoli, STIX per le formule
+   LAYOUT: titolo, canvas grande, formule e coefficienti a fianco, controlli sotto */
+:root{color-scheme:light dark;--bg:light-dark(#0f1d33,#081120);--panel:light-dark(#16294a,#0f1c33);--ink:#eef3ff;--mute:#a9b8d6;--gold:#ffcc4d;--fir:#3ccf7a;--line:light-dark(#284473,#1f3459)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.m{font-family:"STIX Two Text",Cambria,serif;font-style:italic}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+h1{font:800 clamp(32px,5vw,50px)/1.05 Merienda,cursive;margin:0 0 8px;text-wrap:balance;color:var(--gold)}
+.lead{color:var(--mute);max-width:68ch;margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;margin-top:24px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:540px;border-radius:18px;overflow:hidden;background:radial-gradient(120% 80% at 50% 10%,#1d3a66 0%,#0b1628 70%)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.panel h2{font:600 20px/1.2 Merienda,cursive;margin:4px 0 0;color:var(--fir)}
+.eq{font-family:"STIX Two Text",Cambria,serif;font-size:19px;line-height:1.6;overflow-x:auto;white-space:nowrap}
+.eq .v{color:var(--gold);font-style:normal;font-weight:600}
+.note{font-size:14px;color:var(--mute);margin:0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mute);font-weight:600}td:first-child,th:first-child{text-align:left}
+.big{font:600 clamp(22px,3vw,28px)/1.1 Inter,sans-serif;color:var(--gold)}
+.ctr{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px;margin-top:22px}
+.ctr label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.ctr label b{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer}
+button:hover,button:focus-visible{background:var(--gold);color:#1a1200;outline:none}
+button[aria-pressed=true]{background:var(--gold);color:#1a1200}
+</style>
+<section class="band">
+  <h1>L'albero di Natale come serie di Fourier</h1>
+  <p class="lead">Il contorno dell'albero è una curva chiusa <span class="m">z(s) = x(s) + i·y(s)</span>, campionata in <span id="mM"></span> punti. La DFT ne dà i coefficienti <span class="m">c<sub>k</sub></span>: ognuno è un cerchio che ruota a frequenza <span class="m">k</span>. Con pochi termini viene fuori un ovale, poi l'albero prende forma; vicino agli spigoli resta l'oscillazione di Gibbs.</p>
+
+  <div class="grid">
+    <div class="fig"><canvas id="cv" aria-label="Epicicli di Fourier che disegnano un albero di Natale"></canvas></div>
+    <div class="panel" aria-live="polite">
+      <h2>Serie troncata</h2>
+      <div class="eq" id="eqSum"></div>
+      <div class="eq" id="eqCoef"></div>
+      <h2>Errore (Parseval)</h2>
+      <div class="big" id="err"></div>
+      <div class="eq" id="eqErr"></div>
+      <p class="note">È l'errore quadratico medio sui punti campionati, in unità dell'altezza dell'albero.</p>
+      <h2>Coefficienti più grandi</h2>
+      <table><thead><tr><th>ordine</th><th><span class="m">k</span></th><th>|<span class="m">c<sub>k</sub></span>|</th><th>arg <span class="m">c<sub>k</sub></span></th></tr></thead><tbody id="tb"></tbody></table>
+    </div>
+  </div>
+
+  <div class="ctr">
+    <label>Termini usati <span class="m">N</span> = <b id="vN"></b><input id="N" type="range" min="1" max="256" step="1" value="20"></label>
+    <label>Velocità del disegno = <b id="vv"></b><input id="v" type="range" min="0.02" max="0.4" step="0.01" value="0.1"></label>
+    <label>Volume = <b id="vvol"></b><input id="vol" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+  </div>
+  <p class="note" style="margin-top:10px">Suono: l'altezza della nota segue la quota della punta (scala pentatonica, due ottave da Do4), il panning stereo segue la posizione orizzontale; ogni pallina, quando la punta ci passa sopra, suona un campanello.</p>
+  <div class="btns">
+    <button id="snd" type="button" aria-pressed="false">Attiva suono</button>
+    <button id="pause" type="button">Pausa</button>
+    <button id="orig" type="button" aria-pressed="true">Contorno originale</button>
+    <button id="circ" type="button" aria-pressed="true">Cerchi</button>
+    <button id="pres" type="button">Passo passo: 1, 2, 3, 5, 10, 20, 50</button>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const M=256;
+// Contorno dell'albero (poligono chiuso, y verso l'alto, altezza 1.14)
+const POLY=[[0,1],[.22,.68],[.1,.68],[.34,.36],[.16,.36],[.46,.02],[.08,.02],[.08,-.14],[-.08,-.14],[-.08,.02],[-.46,.02],[-.16,.36],[-.34,.36],[-.1,.68],[-.22,.68]];
+const HGT=1.14;
+
+// ricampionamento a passo costante in lunghezza d'arco
+function resample(P,n){const seg=[];let L=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);seg.push([a,b,l,L]);L+=l}
+  const out=[];for(let j=0;j<n;j++){const d=j/n*L;const s=seg.find(q=>d<q[3]+q[2])||seg[seg.length-1];const u=(d-s[3])/s[2];out.push([s[0][0]+u*(s[1][0]-s[0][0]),s[0][1]+u*(s[1][1]-s[0][1])])}return out}
+const Z=resample(POLY,M);
+
+// DFT: c_k = (1/M) Σ z_j e^{-2πi k j/M}, k = -M/2 … M/2-1
+const C=[];
+for(let k=-M/2;k<M/2;k++){let re=0,im=0;for(let j=0;j<M;j++){const a=-2*Math.PI*k*j/M,x=Z[j][0],y=Z[j][1];re+=x*Math.cos(a)-y*Math.sin(a);im+=x*Math.sin(a)+y*Math.cos(a)}
+  re/=M;im/=M;C.push({k,re,im,mag:Math.hypot(re,im),ph:Math.atan2(im,re)})}
+const c0=C.find(c=>c.k===0);
+const ORD=[c0,...C.filter(c=>c.k!==0).sort((a,b)=>b.mag-a.mag)];
+const TOT=ORD.reduce((s,c)=>s+c.mag*c.mag,0)-c0.mag*c0.mag;
+
+const inp={N:$('N'),v:$('v')};
+let s=0,run=true,showO=true,showC=true,trace=[],last=performance.now(),W=0,H=0,pres=null;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){run=false;$('pause').textContent='Riprendi'}
+
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+const ro=new ResizeObserver(()=>{size();draw()});ro.observe(cv);
+
+const sc=()=>Math.min(H*0.74,W*0.95);
+const toS=(x,y)=>[W/2+(x-c0.re)*sc(),H*0.5-(y-c0.im)*sc()+sc()*0.02];
+
+function evalN(t,N){let x=0,y=0;for(let i=0;i<N;i++){const c=ORD[i],a=2*Math.PI*c.k*t+c.ph;x+=c.mag*Math.cos(a);y+=c.mag*Math.sin(a)}return [x,y]}
+let curve=[],curveN=-1;
+function recompute(N){if(N===curveN)return;curveN=N;curve=[];for(let j=0;j<=600;j++)curve.push(evalN(j/600,N));trace=[]}
+
+const COL=['#ff3b5c','#ffcc4d','#4db8ff','#c77dff','#ff8a3d','#f5f5f5'];
+function draw(){
+  if(!W)return;const N=+inp.N.value;recompute(N);
+  ctx.clearRect(0,0,W,H);
+  if(showO){ctx.setLineDash([5,5]);ctx.strokeStyle='rgba(169,184,214,.55)';ctx.lineWidth=1.2;ctx.beginPath();for(const p of POLY)ctx.lineTo(...toS(...p));ctx.closePath();ctx.stroke();ctx.setLineDash([])}
+  // curva ricostruita completa, tenue
+  ctx.strokeStyle='rgba(60,207,122,.28)';ctx.lineWidth=2;ctx.beginPath();for(const p of curve)ctx.lineTo(...toS(...p));ctx.stroke();
+  // traccia animata
+  ctx.strokeStyle='#3ccf7a';ctx.lineWidth=3;ctx.lineJoin='round';ctx.beginPath();for(const p of trace)ctx.lineTo(...toS(...p));ctx.stroke();
+  // palline sulla curva ricostruita, già percorsa
+  for(let i=0;i<18;i++){const t=(i+.5)/18;if(run&&t>s)continue;const p=toS(...evalN(t,N)),r=Math.max(4,sc()*.016);
+    const g=ctx.createRadialGradient(p[0]-r*.35,p[1]-r*.35,r*.1,p[0],p[1],r);g.addColorStop(0,'#fff');g.addColorStop(.3,COL[i%6]);g.addColorStop(1,'#1a1a2e');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill()}
+  // epicicli
+  let x=0,y=0;
+  for(let i=0;i<N;i++){const c=ORD[i],a=2*Math.PI*c.k*s+c.ph,nx=x+c.mag*Math.cos(a),ny=y+c.mag*Math.sin(a);
+    if(showC&&i>0){const [cx,cy]=toS(x,y),R=c.mag*sc();if(R>0.6){ctx.strokeStyle='rgba(238,243,255,.22)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();ctx.strokeStyle='rgba(255,204,77,.75)';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(...toS(nx,ny));ctx.stroke()}}
+    x=nx;y=ny}
+  const tip=toS(x,y);ctx.fillStyle='#ffcc4d';ctx.shadowColor='#ffcc4d';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(tip[0],tip[1],5,0,7);ctx.fill();ctx.shadowBlur=0;
+  panel(N);
+}
+
+const f=(x,d=3)=>x.toFixed(d);
+function panel(N){
+  const v=x=>`<span class="v">${x}</span>`;
+  $('vN').textContent=N;$('vv').textContent=f(+inp.v.value,2)+' giri/s';
+  $('eqSum').innerHTML=`<i>z<sub>N</sub></i>(<i>s</i>) = Σ<sub><i>k</i> ∈ <i>S<sub>N</sub></i></sub> <i>c<sub>k</sub></i> · <i>e</i><sup>2π<i>i k s</i></sup>, &nbsp; <i>s</i> = ${v(f(s,2))}`;
+  const top=ORD.slice(0,Math.min(N,4)).map(c=>`${v(f(c.mag,3))}·<i>e</i><sup><i>i</i>(2π·${c.k}<i>s</i> ${c.ph<0?'−':'+'} ${f(Math.abs(c.ph),2)})</sup>`).join(' + ');
+  $('eqCoef').innerHTML=`= ${top}${N>4?` + … <small style="font-family:Inter;font-size:13px;color:var(--mute)">(altri ${N-4})</small>`:''}`;
+  const rest=Math.max(0,TOT-ORD.slice(1,N).reduce((a,c)=>a+c.mag*c.mag,0)),e=Math.sqrt(rest);
+  $('err').textContent=`${f(e,4)} · ${f(e/HGT*100,2)}% dell'altezza`;
+  $('eqErr').innerHTML=`<i>E<sub>N</sub></i> = ( Σ<sub><i>k</i> ∉ <i>S<sub>N</sub></i></sub> |<i>c<sub>k</sub></i>|² )<sup>½</sup>`;
+  $('tb').innerHTML=ORD.slice(0,8).map((c,i)=>`<tr style="opacity:${i<N?1:.4}"><td>${i+1}</td><td>${c.k}</td><td>${f(c.mag,4)}</td><td>${f(c.ph,2)}</td></tr>`).join('');
+}
+
+// ---- Suono (Web Audio) ----
+const PENTA=[0,2,4,7,9,12,14,16,19,21,24];
+const noteF=st=>261.63*Math.pow(2,st/12);
+let A=null,soundOn=false;
+function audioInit(){
+  const ac=new (window.AudioContext||window.webkitAudioContext)();
+  const master=ac.createGain();master.gain.value=+$('vol').value*0.6;master.connect(ac.destination);
+  const pan=ac.createStereoPanner?ac.createStereoPanner():null;
+  const g=ac.createGain();g.gain.value=0;
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;
+  const o=ac.createOscillator();o.type='triangle';o.frequency.value=noteF(0);
+  o.connect(lp);lp.connect(g);if(pan){g.connect(pan);pan.connect(master)}else g.connect(master);o.start();
+  A={ac,master,pan,g,o,last:-1};
+}
+function tone(x,y){if(!A||!soundOn)return;
+  const [lo,hi]=[c0.im-HGT/2,c0.im+HGT/2],u=Math.min(1,Math.max(0,(y-lo)/(hi-lo)));
+  const st=PENTA[Math.round(u*(PENTA.length-1))],t=A.ac.currentTime;
+  if(st!==A.last){A.o.frequency.setTargetAtTime(noteF(st),t,0.015);A.last=st}
+  if(A.pan)A.pan.pan.setTargetAtTime(Math.max(-1,Math.min(1,(x-c0.re)/0.5)),t,0.05);
+  A.g.gain.setTargetAtTime(run?0.18:0,t,0.05)}
+function bell(i){if(!A||!soundOn)return;const ac=A.ac,t=ac.currentTime,base=noteF(24+PENTA[i%5]);
+  for(const [m,a,d] of [[1,.35,1.2],[2.76,.12,.6],[5.4,.06,.3]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=base*m;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(A.master);o.start(t);o.stop(t+d+.05)}}
+function mute(){if(A)A.g.gain.setTargetAtTime(0,A.ac.currentTime,0.05)}
+
+function loop(now){const dt=Math.min((now-last)/1000,.1);last=now;
+  if(run){const N=+inp.N.value;recompute(N);const ps=s;s+=dt*(+inp.v.value);
+    for(let i=0;i<18;i++){const t=(i+.5)/18;if((ps<t&&s>=t)||(s>=1&&t>ps))bell(i)}
+    if(s>=1){s-=1;trace=[];if(pres){if(pres.i<pres.seq.length){inp.N.value=pres.seq[pres.i++];s=0;recompute(+inp.N.value)}else endPres()}}
+    const p=evalN(s,+inp.N.value);trace.push(p);tone(p[0],p[1]);draw()}
+  requestAnimationFrame(loop)}
+$('snd').addEventListener('click',async e=>{try{if(!A)audioInit();soundOn=!soundOn;await A.ac.resume();if(!soundOn)mute();
+  e.currentTarget.setAttribute('aria-pressed',soundOn);e.currentTarget.textContent=soundOn?'Disattiva suono':'Attiva suono'}catch(err){e.currentTarget.textContent='Audio non disponibile'}});
+$('vol').addEventListener('input',()=>{$('vvol').textContent=Math.round(+$('vol').value*100)+'%';if(A)A.master.gain.setTargetAtTime(+$('vol').value*0.6,A.ac.currentTime,0.05)});
+$('vvol').textContent='50%';
+
+inp.N.addEventListener('input',()=>{endPres();s=0;trace=[];draw()});
+inp.v.addEventListener('input',draw);
+$('pause').addEventListener('click',()=>{run=!run;$('pause').textContent=run?'Pausa':'Riprendi';if(!run)mute()});
+$('orig').addEventListener('click',e=>{showO=!showO;e.currentTarget.setAttribute('aria-pressed',showO);draw()});
+$('circ').addEventListener('click',e=>{showC=!showC;e.currentTarget.setAttribute('aria-pressed',showC);draw()});
+// Passo passo: si passa al valore successivo di N solo quando il giro precedente è completo (s arriva a 1), a qualunque velocità
+const PB=$('pres'),PLABEL=PB.textContent;
+function endPres(){if(!pres)return;pres=null;PB.textContent=PLABEL;PB.setAttribute('aria-pressed','false')}
+PB.setAttribute('aria-pressed','false');
+PB.addEventListener('click',()=>{if(pres){endPres();return}
+  pres={seq:[1,2,3,5,10,20,50],i:1};inp.N.value=1;s=0;trace=[];recompute(1);
+  PB.textContent='Ferma passo passo';PB.setAttribute('aria-pressed','true');
+  if(!run){run=true;$('pause').textContent='Pausa'}draw()});
+$('mM').textContent=M;
+size();draw();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
