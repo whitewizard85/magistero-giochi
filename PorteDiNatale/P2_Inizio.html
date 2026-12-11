@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Il Cortile della Torre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=2">
+<script src="assets/natale.js?v=2"></script>
+</head>
+<body>
+<style>
+  .modi{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px 0}
+  .modi button{min-height:150px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px}
+  .modi .icona{font-size:38px; line-height:1}
+  .modi .nome{font-family:"Mountains of Christmas",serif; font-size:30px; line-height:1}
+  .modi .desc{font-size:14px; color:var(--grigio); font-weight:700}
+  .modi button.difficile{border-left-color:#1D4ED8}
+  .modi button.difficile:hover{background:#E3EEFF}
+  .cifra{font-family:"Courier New",monospace; font-weight:900; font-size:clamp(24px,7vw,34px); letter-spacing:.18em; text-align:center;
+    background:#F3F8FF; border:3px solid #CFE0F5; border-radius:14px; padding:14px 6px; margin:8px 0 14px; color:#1D4ED8; word-break:break-all}
+  .abc{font-family:"Courier New",monospace; font-size:13.5px; text-align:center; color:var(--grigio); letter-spacing:.12em; word-break:break-all}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta II</p>
+    <h1>Il Cortile della Torre</h1>
+    <span class="modo-badge" id="badge" hidden></span>
+  </header>
+  <p class="storia">Le candele del Magistero sono sparite. Una scia di cera sale fino alla Torre.</p>
+
+  <div id="scegli" hidden>
+    <p class="storia"><strong>Come vuoi giocare?</strong></p>
+    <div class="modi">
+      <button id="normale"><span class="icona">🕯️</span><span class="nome">Normale</span><span class="desc">giochi di Natale</span></button>
+      <button id="difficile" class="difficile"><span class="icona">❄️</span><span class="nome">Difficilissima</span><span class="desc">per chi si annoia</span></button>
+    </div>
+    <p class="nota" style="text-align:center">Si sceglie una volta. I codici delle due modalità sono diversi.</p>
+  </div>
+
+  <div id="cortile" hidden>
+    <p class="storia">Accanto al portone, un <span data-biglietto="neve">pupazzo di neve</span> stringe qualcosa tra i rami.</p>
+    <section class="gioco" id="g">
+      <h2>La scritta sulla porta</h2>
+      <p class="regole">Gluggagægir, lo Spione, ha inciso la parola d'ordine. In codice.</p>
+      <div class="cifra" id="cifra"></div>
+      <p class="abc">ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
+      <p><input type="text" id="parola" maxlength="20" placeholder="La parola d'ordine" autocomplete="off"></p>
+      <div class="comandi"><button class="piccolo oro" id="prova">Pronuncia la parola</button></div>
+    </section>
+    <div class="scelte" id="avanti" hidden><button class="oro" id="entra">Entra nella Torre</button></div>
+    <div class="scelte indietro">
+      <button id="cal">Torna al calendario</button>
+      <button class="piccolo" id="cambia" style="align-self:center">Cambia modalità (ricomincia la Porta II)</button>
+    </div>
+  </div>
+</main>
+<script>
+  const H_PAROLA = '1xm9dj92yt';
+  const PAROLA = { normale: { cifra: 'DJULIRJOLR' }, difficile: { cifra: 'SEXWFCZPOI' } };
+  if (N.stanza({ tipo: 'porta' })) {
+    const g = document.getElementById('g');
+    function mostra() {
+      const m = N.modo();
+      document.getElementById('scegli').hidden = !!m;
+      document.getElementById('cortile').hidden = !m;
+      if (!m) return;
+      const b = document.getElementById('badge'); b.hidden = false;
+      b.textContent = m === 'difficile' ? '❄ difficilissima' : 'normale';
+      document.getElementById('cifra').textContent = PAROLA[m].cifra;
+      if (N.risolto('cifrario')) vinto();
+    }
+    function scegli(m) {
+      N.S.scrivi('p2_modo', m); N.suono('clic'); N.vai('P2_Inizio.html');
+    }
+    document.getElementById('normale').onclick = () => scegli('normale');
+    document.getElementById('difficile').onclick = async () => {
+      const r = await N.popup('Difficilissima', '<p style="text-align:center">Giochi molto più duri, e i biglietti nascosti non luccicano.<br>Sicuro?</p>',
+        [{ testo: 'Sì, voglio soffrire', classe: 'pericolo', valore: 1 }, { testo: 'Ci ripenso', valore: 0 }]);
+      if (r) scegli('difficile');
+    };
+    function vinto() {
+      N.sigilla('cifrario', g, 'Il portone si apre.');
+      document.getElementById('avanti').hidden = false;
+      g.querySelector('.comandi').hidden = true;
+      document.getElementById('parola').disabled = true;
+    }
+    document.getElementById('prova').onclick = () => {
+      const r = N.normalizza(document.getElementById('parola').value);
+      if (N.verifica(r, H_PAROLA)) { vinto(); }
+      else { N.suono('no'); N.popup('', '<p style="text-align:center">Il portone non si muove.</p>'); }
+    };
+    document.getElementById('entra').onclick = () => N.vai('P2_Atrio.html');
+    document.getElementById('cal').onclick = () => N.vai('Calendario.html');
+    document.getElementById('cambia').onclick = async () => {
+      const r = await N.popup('Cambiare modalità?', '<p style="text-align:center">Perderai tutto quello che hai fatto nella Porta II.</p>',
+        [{ testo: 'Sì, ricomincia', classe: 'pericolo', valore: 1 }, { testo: 'No', valore: 0 }]);
+      if (r) { N.azzeraPorta('p2'); N.vai('P2_Inizio.html'); }
+    };
+    mostra();
+  }
+</script>
+
+</body>
+</html>

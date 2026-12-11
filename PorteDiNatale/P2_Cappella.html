@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Cappella</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=2">
+<script src="assets/natale.js?v=2"></script>
+</head>
+<body>
+<style>
+  .candelabro{margin:14px 0 6px; padding:10px 6px 6px; background:#FFF8EC; border:2px solid var(--linea); border-radius:14px}
+  .candelabro .etichetta{font-size:14px; font-weight:800; color:var(--grigio); text-align:center; margin-bottom:4px}
+  .fila{display:flex; flex-wrap:wrap; justify-content:center; gap:4px}
+  .fila button.cand{width:30px; height:58px; padding:0; border:none; background:none; box-shadow:none; position:relative; cursor:pointer}
+  .fila button.cand:hover{transform:translateY(-2px); background:none}
+  .cand .cera{position:absolute; bottom:0; left:8px; width:14px; height:36px; border-radius:3px; background:linear-gradient(90deg,#FFF6E0,#F7E2B8); border:1px solid #E2C68E}
+  .cand .fiamma{position:absolute; bottom:38px; left:9px; width:12px; height:18px; border-radius:50% 50% 50% 50% / 65% 65% 35% 35%;
+    background:radial-gradient(circle at 50% 70%,#FFF7B0,#FFB000 60%,#FF6A00); box-shadow:0 0 12px 4px rgba(255,176,0,.55); animation:tremola 1.2s ease-in-out infinite alternate}
+  @keyframes tremola{to{transform:scale(.9) rotate(4deg)}}
+  .fila button.cand.sopra .cera{background:linear-gradient(90deg,#FFE0E3,#FFB7BF); border-color:var(--rosso)}
+  .cand.via{visibility:hidden}
+  .conto{text-align:center; font-weight:800}
+  .turno{text-align:center; font-weight:800; min-height:28px}
+  label.entrambi{display:flex; gap:8px; align-items:center; justify-content:center; font-weight:700; font-size:16px; margin-top:8px}
+  label.entrambi input{width:22px; height:22px}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta II · l'atrio</p>
+    <h1>La Cappella</h1>
+  </header>
+  <p class="storia">Kertasníkir, il Ruba-candele, siede sull'altare. Dietro di lui, un <span data-biglietto="cero">cero spezzato</span>.</p>
+
+  <section class="gioco" id="g">
+    <h2>Le candele rubate</h2>
+    <p class="regole" id="regole"></p>
+    <div id="tavola"></div>
+    <label class="entrambi" id="lblEntrambi" hidden><input type="checkbox" id="entrambi"> Da entrambi i candelieri</label>
+    <p class="turno" id="turno"></p>
+    <div class="comandi"><button class="piccolo" id="ricomincia">Ricomincia</button></div>
+  </section>
+
+  <div class="scelte indietro"><button id="atrio">Torna nell'atrio</button></div>
+</main>
+<script>
+  if (N.stanza({ richiede: () => N.risolto('cifrario') })) {
+    const D = N.difficile(), g = document.getElementById('g');
+    const INIZIO = D ? [17, 23] : [15];
+    let pile = INIZIO.slice(), mio = true, finita = false, ultimo = -1;
+    document.getElementById('regole').innerHTML = D
+      ? 'A turno, prendete quante candele volete <b>da un candeliere</b>, oppure <b>lo stesso numero da entrambi</b>.<br>Chi prende l\'ultima candela vince. Tocchi per primo.'
+      : 'A turno, prendete <b>1, 2 o 3</b> candele. Chi prende l\'ultima vince.<br>Tocchi per primo.';
+    document.getElementById('lblEntrambi').hidden = !D;
+    const tavola = document.getElementById('tavola'), chk = document.getElementById('entrambi');
+
+    function disegna() {
+      tavola.innerHTML = '';
+      pile.forEach((n, p) => {
+        const c = document.createElement('div'); c.className = 'candelabro';
+        c.innerHTML = `<div class="etichetta">${D ? (p ? 'Candeliere d\'argento' : 'Candeliere d\'oro') + ' · ' : ''}${n} candel${n === 1 ? 'a' : 'e'}</div>`;
+        const f = document.createElement('div'); f.className = 'fila';
+        for (let i = 0; i < n; i++) {
+          const b = document.createElement('button'); b.className = 'cand';
+          b.innerHTML = '<span class="cera"></span><span class="fiamma"></span>';
+          const k = n - i; b.setAttribute('aria-label', `Prendi ${k}`);
+          b.onmouseenter = () => evidenzia(p, i); b.onmouseleave = () => evidenzia(-1);
+          b.onclick = () => mossa(p, k);
+          f.appendChild(b);
+        }
+        c.appendChild(f); tavola.appendChild(c);
+      });
+      document.getElementById('turno').textContent = finita ? '' : (mio ? 'Tocca a te: tocca la prima candela da prendere.' : 'Kertasníkir ci pensa…');
+    }
+    function evidenzia(p, i) {
+      tavola.querySelectorAll('.candelabro').forEach((c, q) => c.querySelectorAll('.cand').forEach((b, j) => {
+        const n = pile[q], k = p < 0 ? 0 : (pile[p] - i);
+        const sopra = p >= 0 && (q === p ? j >= i : (D && chk.checked && j >= n - k));
+        b.classList.toggle('sopra', sopra);
+      }));
+    }
+    function mossa(p, k) {
+      if (!mio || finita) return;
+      if (!D && k > 3) { N.suono('no'); N.popup('', '<p style="text-align:center">Al massimo <strong>tre</strong> candele per volta.</p>'); return; }
+      if (D && chk.checked) {
+        if (pile.some(n => n < k)) { N.suono('no'); N.popup('', '<p style="text-align:center">Non ci sono abbastanza candele nell\'altro candeliere.</p>'); return; }
+        pile = pile.map(n => n - k);
+      } else pile[p] -= k;
+      N.suono('clic'); mio = false; chk.checked = false; disegna();
+      if (pile.every(n => n === 0)) return vittoria();
+      setTimeout(risponde, 900);
+    }
+    // Kertasníkir gioca in modo perfetto
+    const PHI = (1 + Math.sqrt(5)) / 2;
+    function fredda(a, b) { if (a > b) [a, b] = [b, a]; const n = b - a; return a === Math.floor(n * PHI); }
+    function risponde() {
+      let m = null;
+      if (!D) {
+        const n = pile[0], r = n % 4;
+        m = { p: 0, k: r || 1, both: false };
+      } else {
+        const [a, b] = pile, op = [];
+        for (let k = 1; k <= a; k++) op.push({ p: 0, k, both: false, s: [a - k, b] });
+        for (let k = 1; k <= b; k++) op.push({ p: 1, k, both: false, s: [a, b - k] });
+        for (let k = 1; k <= Math.min(a, b); k++) op.push({ p: 0, k, both: true, s: [a - k, b - k] });
+        const vincenti = op.filter(o => fredda(o.s[0], o.s[1]));
+        m = vincenti.length ? vincenti[Math.floor(Math.random() * vincenti.length)]
+          : { p: a >= b ? 0 : 1, k: 1, both: false };
+      }
+      if (m.both) pile = pile.map(n => n - m.k); else pile[m.p] -= m.k;
+      N.nota(392, .25, 0, 'triangle', .08);
+      mio = true; disegna();
+      if (pile.every(n => n === 0)) sconfitta();
+    }
+    function vittoria() {
+      finita = true; disegna();
+      N.sigilla('candele', g, 'Kertasníkir ti lascia la cappella.');
+      document.getElementById('ricomincia').hidden = true; document.getElementById('lblEntrambi').hidden = true;
+      tavola.innerHTML = '<p class="storia" style="font-size:40px; margin:8px 0">🕯️</p>';
+    }
+    function sconfitta() {
+      finita = true;
+      N.trappola('cera', 'L\'ultima candela è sua!', '<p>Kertasníkir ride, soffia sulle candele e ti copre di cera bollente.</p>');
+    }
+    document.getElementById('ricomincia').onclick = () => { pile = INIZIO.slice(); mio = true; finita = false; disegna(); };
+    chk.onchange = () => evidenzia(-1);
+    document.getElementById('atrio').onclick = () => N.vai('P2_Atrio.html');
+    if (N.risolto('candele')) vittoria(); else disegna();
+  }
+</script>
+
+</body>
+</html>

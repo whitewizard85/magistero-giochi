@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Sala dei Ritratti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=2">
+<script src="assets/natale.js?v=2"></script>
+</head>
+<body>
+<style>
+  .ritratti{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin:14px 0}
+  .ritratto{background:#FFFDF8; border:4px double #C9A24A; border-radius:12px; padding:10px 10px 8px; display:flex; flex-direction:column; gap:6px}
+  .ritratto .chi{font-weight:900; font-size:15px; text-align:center}
+  .ritratto .chi .n{display:inline-block; width:24px; height:24px; border-radius:50%; background:var(--oro); color:#fff; font-size:14px; line-height:24px; margin-right:4px}
+  .ritratto .dice{font-size:14.5px; font-style:italic; text-align:center; flex:1}
+  .ritratto .dice.strappato{color:var(--grigio); font-style:normal}
+  .ritratto button{text-align:center; font-size:14.5px; padding:6px 4px; border-left-width:2px}
+  .ritratto button.S{background:var(--verde-chiaro); border-color:var(--verde)}
+  .ritratto button.B{background:var(--rosso-chiaro); border-color:var(--rosso)}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta II · l'atrio</p>
+    <h1>I Ritratti</h1>
+  </header>
+  <p class="storia">I Ragazzi di Yule ti guardano dalle pareti. Uno ha la <span data-biglietto="cornice">cornice storta</span>; su una sedia, un <span data-biglietto="ricettario">ricettario</span> dimenticato.</p>
+
+  <section class="gioco" id="g">
+    <h2>Chi mente?</h2>
+    <p class="regole">Ogni ritratto dice <b>sempre</b> il vero oppure mente <b>sempre</b>.<br>Tocca i ritratti per segnarli, poi conferma.</p>
+    <div class="ritratti" id="ritratti"></div>
+    <div class="comandi"><button class="piccolo oro" id="conferma">Conferma</button></div>
+  </section>
+
+  <div class="scelte indietro"><button id="atrio">Torna nell'atrio</button></div>
+</main>
+<script>
+  const DATI = {
+    normale: { h: 't23rfc7rv3', manca: 2, r: [
+      ['Stekkjastaur', 'Giljagaur mente.'],
+      ['Giljagaur', 'Skyrgámur e Ketkrókur sono dello stesso tipo.'],
+      ['Skyrgámur', ''],
+      ['Ketkrókur', 'Stekkjastaur mente.']
+    ]},
+    difficile: { h: 'budj5gm45c', manca: 5, r: [
+      ['Stekkjastaur', 'Il n.4 e il n.7 sono di tipo diverso.'],
+      ['Giljagaur', 'Il n.7 e il n.9 sono di tipo diverso.'],
+      ['Stúfur', 'Il n.1 e il n.8 sono dello stesso tipo.'],
+      ['Þvörusleikir', 'Tra il n.2, il n.3 e il n.5 mente esattamente uno.'],
+      ['Pottaskefill', 'Al massimo 3 di noi mentono.'],
+      ['Askasleikir', ''],
+      ['Hurðaskellir', 'Se il n.3 mente, mente anche il n.6.'],
+      ['Skyrgámur', 'Tra il n.3, il n.4 e il n.7 mente esattamente uno.'],
+      ['Bjúgnakrækir', 'Almeno 3 di noi mentono.']
+    ]}
+  };
+  if (N.stanza({ richiede: () => N.risolto('cifrario') })) {
+    const g = document.getElementById('g'), X = DATI[N.modo()];
+    const stato = X.r.map(() => '');
+    const box = document.getElementById('ritratti'), bt = [];
+    X.r.forEach(([chi, dice], i) => {
+      const d = document.createElement('div'); d.className = 'ritratto';
+      d.innerHTML = `<div class="chi"><span class="n">${i + 1}</span>${chi}</div>`
+        + (i === X.manca ? '<div class="dice strappato">(il cartiglio è strappato)</div>' : `<div class="dice">«${dice}»</div>`);
+      const b = document.createElement('button');
+      b.onclick = () => { if (N.risolto('bugiardi')) return; stato[i] = stato[i] === 'S' ? 'B' : stato[i] === 'B' ? '' : 'S'; N.suono('clic'); dis(); };
+      d.appendChild(b); box.appendChild(d); bt.push(b);
+    });
+    function dis() { bt.forEach((b, i) => { b.className = stato[i]; b.textContent = stato[i] === 'S' ? 'dice il vero' : stato[i] === 'B' ? 'mente' : '?'; }); }
+    function vinto() { N.sigilla('bugiardi', g, 'I ritratti chiudono gli occhi.'); g.querySelector('.comandi').hidden = true; }
+    document.getElementById('conferma').onclick = () => {
+      if (stato.some(s => !s)) { N.suono('no'); N.popup('', '<p style="text-align:center">Segna tutti i ritratti.</p>'); return; }
+      if (N.verifica(stato.join(''), X.h)) vinto();
+      else { N.suono('no'); N.popup('', '<p style="text-align:center">I ritratti sghignazzano. Qualcosa non torna.</p>'); }
+    };
+    document.getElementById('atrio').onclick = () => N.vai('P2_Atrio.html');
+    if (N.risolto('bugiardi')) { vinto(); bt.forEach(b => b.textContent = '✓'); } else dis();
+  }
+</script>
+
+</body>
+</html>

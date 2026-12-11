@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>L'Infermeria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=2">
+<script src="assets/natale.js?v=2"></script>
+</head>
+<body>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta II</p>
+    <h1>L'Infermeria</h1>
+  </header>
+  <p class="storia">Ti risvegli accanto alla stufa, avvolto in una coperta di lana.</p>
+  <p class="storia" id="cura"></p>
+  <div class="avviso" id="consiglio"></div>
+  <p class="nota" id="conta" style="text-align:center"></p>
+  <p class="nota" style="text-align:center">Non hai perso nulla: lucine e biglietti sono ancora nella tua calza.</p>
+  <div class="scelte"><button class="oro" id="torna">Torna dov'eri</button></div>
+</main>
+<script>
+  const CURE = {
+    cera:     ['Ti staccano la cera di dosso, goccia dopo goccia.', 'Kertasníkir teme qualcosa. Nell\'atrio c\'è chi lo sa.'],
+    campana:  ['Hai le orecchie che fanno ancora DONG.', 'Le corde delle campane non si tirano.'],
+    impasto:  ['Ti fanno bere un intero bricco di latte caldo.', 'Gli impasti crudi non si assaggiano.']
+  };
+  if (N.stanza({ tipo: 'porta' })) {
+    const id = N.S.leggi('p2_trappola') || '';
+    const c = CURE[id] || ['Ti rimettono in piedi senza farti domande.', 'Guarda bene prima di toccare.'];
+    document.getElementById('cura').textContent = c[0];
+    document.getElementById('consiglio').textContent = '💡 ' + c[1];
+    const n = parseInt(N.S.leggi('p2_cadute') || '0', 10) || 0;
+    document.getElementById('conta').textContent = n > 1 ? `Visite in infermeria: ${n}` : '';
+    document.getElementById('torna').onclick = () => {
+      const r = N.S.leggi('p2_ritorno') || N.S.leggi('p2_stanza') || 'P2_Inizio.html';
+      N.S.togli('p2_infermeria');
+      N.vai(r);
+    };
+    history.pushState(null, '', location.href);
+    window.addEventListener('popstate', () => history.pushState(null, '', location.href));
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Il Laboratorio dei Dolci</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=2">
+<script src="assets/natale.js?v=2"></script>
+</head>
+<body>
+<style>
+  .dispensa{display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin:10px 0}
+  .dispensa button{font-size:30px; padding:4px 8px; text-align:center; border-left-width:2px; line-height:1.2}
+  .tentativo{display:flex; justify-content:center; gap:8px; margin:12px 0}
+  .tentativo .slot{width:54px; height:54px; border:3px dashed var(--oro); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:30px; background:#fff; cursor:pointer}
+  .storico{margin:12px auto 0; width:min(340px,92vw)}
+  .riga{display:flex; align-items:center; gap:10px; padding:5px 8px; border-bottom:1px solid var(--linea); font-size:24px}
+  .riga .num{font-size:13px; color:var(--grigio); width:18px}
+  .riga .pioli{margin-left:auto; font-size:18px; letter-spacing:2px; min-width:76px; text-align:right}
+  .legenda{font-size:14.5px; text-align:center; color:var(--grigio)}
+  .tent{text-align:center; font-weight:800}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta II · l'atrio</p>
+    <h1>Il Laboratorio</h1>
+  </header>
+  <p class="storia">Bjúgnakrækir russa con la <span data-biglietto="bocca">bocca aperta</span>, accanto a un <span data-biglietto="farina">sacco di farina</span>.</p>
+
+  <section class="gioco" id="g">
+    <h2>La ricetta segreta</h2>
+    <p class="regole" id="regole"></p>
+    <div class="dispensa" id="dispensa"></div>
+    <div class="tentativo" id="slot"></div>
+    <div class="comandi"><button class="piccolo oro" id="assaggia">Assaggia</button><button class="piccolo" id="svuota">Svuota</button></div>
+    <p class="legenda">● ingrediente giusto al posto giusto · ○ giusto ma al posto sbagliato</p>
+    <p class="tent" id="tent"></p>
+    <div class="storico" id="storico"></div>
+  </section>
+
+  <div class="scelte" id="altro"><button class="pericolo" id="impasto">Assaggia l'impasto crudo</button></div>
+  <div class="scelte indietro"><button id="atrio">Torna nell'atrio</button></div>
+</main>
+<script>
+  const ING = ['🍓', '🍫', '🥚', '🧈', '🍯', '🍋'];
+  const NOMI = ['fragola', 'cioccolato', 'uovo', 'burro', 'miele', 'limone'];
+  if (N.stanza({ richiede: () => N.risolto('cifrario') })) {
+    const D = N.difficile(), g = document.getElementById('g');
+    const MAX = D ? 6 : 10;
+    document.getElementById('regole').innerHTML = D
+      ? `Indovina i 4 ingredienti in ordine. Hai <b>${MAX} assaggi</b>.<br>Attento: Bjúgnakrækir bara. Cambia ricetta di nascosto, ma resta sempre coerente con ciò che ti ha detto.`
+      : `Indovina i 4 ingredienti in ordine. Hai <b>${MAX} assaggi</b>.`;
+    // tutti i codici senza ripetizioni
+    const TUTTI = [];
+    for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) for (let c = 0; c < 6; c++) for (let d = 0; d < 6; d++)
+      if (new Set([a, b, c, d]).size === 4) TUTTI.push([a, b, c, d]);
+    function fb(x, s) {
+      let n = 0, w = 0; const cx = Array(6).fill(0), cs = Array(6).fill(0);
+      for (let i = 0; i < 4; i++) { if (x[i] === s[i]) n++; else { cx[x[i]]++; cs[s[i]]++; } }
+      for (let k = 0; k < 6; k++) w += Math.min(cx[k], cs[k]);
+      return [n, w];
+    }
+    let candidati, segreto, storia, cur;
+    function nuova() {
+      candidati = TUTTI.slice(); segreto = TUTTI[Math.floor(Math.random() * TUTTI.length)];
+      storia = []; cur = []; dis();
+    }
+    const disp = document.getElementById('dispensa');
+    ING.forEach((e, i) => {
+      const b = document.createElement('button'); b.textContent = e; b.title = NOMI[i]; b.setAttribute('aria-label', NOMI[i]);
+      b.onclick = () => { if (cur.length < 4 && !N.risolto('ricetta')) { cur.push(i); N.suono('clic'); dis(); } };
+      disp.appendChild(b);
+    });
+    function dis() {
+      const s = document.getElementById('slot'); s.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const d = document.createElement('div'); d.className = 'slot'; d.textContent = cur[i] !== undefined ? ING[cur[i]] : '';
+        d.onclick = () => { if (cur[i] !== undefined) { cur.splice(i, 1); dis(); } };
+        s.appendChild(d);
+      }
+      document.getElementById('storico').innerHTML = storia.map((r, i) =>
+        `<div class="riga"><span class="num">${i + 1}</span>${r.x.map(k => ING[k]).join(' ')}<span class="pioli">${'●'.repeat(r.f[0])}${'○'.repeat(r.f[1])}</span></div>`).join('');
+      document.getElementById('tent').textContent = N.risolto('ricetta') ? '' : `Assaggi rimasti: ${MAX - storia.length}`;
+    }
+    function assaggia() {
+      if (cur.length < 4) { N.suono('no'); N.popup('', '<p style="text-align:center">Servono quattro ingredienti.</p>'); return; }
+      const x = cur.slice(); let f;
+      if (!D) f = fb(x, segreto);
+      else {
+        // Bjúgnakrækir sceglie la risposta che lascia aperte più ricette possibili
+        const gruppi = new Map();
+        candidati.forEach(c => { const k = fb(x, c).join(); if (!gruppi.has(k)) gruppi.set(k, []); gruppi.get(k).push(c); });
+        let max = 0; gruppi.forEach(v => max = Math.max(max, v.length));
+        let scelte = [...gruppi.entries()].filter(([k, v]) => v.length === max);
+        if (scelte.length > 1) scelte = scelte.filter(([k]) => k !== '4,0');
+        const [k, v] = scelte[Math.floor(Math.random() * scelte.length)];
+        candidati = v; f = k.split(',').map(Number);
+      }
+      storia.push({ x, f }); cur = []; dis();
+      if (f[0] === 4) return vinto();
+      N.nota(300, .2, 0, 'triangle', .07);
+      if (storia.length >= MAX) {
+        N.suono('no');
+        N.popup('Dolci bruciati!', '<p style="text-align:center">Bjúgnakrækir si sveglia, si mangia tutto e rimescola la ricetta.</p>', [{ testo: 'Ricomincia' }]).then(nuova);
+      }
+    }
+    function vinto() {
+      N.sigilla('ricetta', g, 'Dal forno esce una candela di zucchero.');
+      document.querySelectorAll('#g .comandi, #dispensa, #slot, .legenda').forEach(e => e.hidden = true);
+      dis();
+    }
+    document.getElementById('assaggia').onclick = assaggia;
+    document.getElementById('svuota').onclick = () => { cur = []; dis(); };
+    document.getElementById('impasto').onclick = () => N.trappola('impasto', 'Bleah!',
+      '<p>Era l\'impasto delle salsicce di Bjúgnakrækir. Con la cannella.</p>');
+    document.getElementById('atrio').onclick = () => N.vai('P2_Atrio.html');
+    nuova();
+    if (N.risolto('ricetta')) vinto();
+  }
+</script>
+
+</body>
+</html>

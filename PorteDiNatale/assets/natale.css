@@ -120,3 +120,15 @@ input[type=text]{
 figure.scena{margin:0 0 22px; border-radius:18px; overflow:hidden; border:4px solid #fff; box-shadow:0 6px 20px rgba(0,0,0,.1); background:var(--panna); aspect-ratio:2/1}
 figure.scena img{display:block; width:100%; height:100%; object-fit:cover}
 .finestra figure.scena{margin:0 0 14px}
+
+/* biglietti nascosti (Porta II) */
+.segreto{cursor:pointer; border-radius:4px}
+.segreto:focus-visible{outline:3px solid var(--blu)}
+.luccica{background:linear-gradient(90deg,transparent,rgba(233,161,0,.28),transparent); background-size:200% 100%; animation:luccica 2.6s linear infinite; box-shadow:0 0 0 2px rgba(233,161,0,.18)}
+@keyframes luccica{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion: reduce){ .luccica{animation:none; background:rgba(233,161,0,.2)} }
+.biglietto{font-size:18px; text-align:center; background:#FFFDF6; border:2px dashed var(--oro); border-radius:12px; padding:14px; font-family:Georgia,serif}
+.lista.biglietti li{font-family:Georgia,serif; font-size:15.5px}
+.modo-badge{display:inline-block; font-size:13px; font-weight:800; padding:2px 10px; border-radius:20px; background:var(--verde-chiaro); color:var(--verde); margin-top:4px}
+.modo-difficile .modo-badge{background:#E3EEFF; color:#1D4ED8}
+.modo-difficile .titolo h1{color:#1D4ED8; text-shadow:0 2px 0 #fff, 0 3px 0 rgba(29,78,216,.18)}

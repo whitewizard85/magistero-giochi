@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>L'Osservatorio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=2">
+<script src="assets/natale.js?v=2"></script>
+</head>
+<body>
+<style>
+  .tetti{width:min(460px,94vw); margin:6px auto; display:block; background:linear-gradient(#E8F1FF,#F7FBFF); border:2px solid #CFE0F5; border-radius:16px; touch-action:manipulation}
+  .tetti line{stroke:#B9C6D6; stroke-width:1.6; stroke-linecap:round}
+  .tetti line.usato{stroke:var(--viola,#7B2CBF); stroke-width:2.4}
+  .tetti line.due{stroke:#FF5FA2; stroke-width:3.2}
+  .tetti .peso{font:800 4.2px Nunito,sans-serif; fill:#5E6B78; text-anchor:middle; dominant-baseline:central}
+  .tetti .peso-bg{fill:#F7FBFF}
+  .tetti g.nodo{cursor:pointer}
+  .tetti g.nodo circle{fill:#fff; stroke:#24303C; stroke-width:1}
+  .tetti g.nodo.qui circle{fill:#FFD54A; stroke:#E9A100; stroke-width:1.6}
+  .tetti g.nodo.torre circle{stroke:var(--rosso); stroke-width:1.6}
+  .tetti g.nodo text{font:900 4.4px Nunito,sans-serif; text-anchor:middle; dominant-baseline:central; pointer-events:none}
+  .stato{text-align:center; font-weight:800; min-height:28px}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta II · in cima alla scala</p>
+    <h1>L'Osservatorio</h1>
+  </header>
+  <p class="storia">Dal telescopio si vedono i tetti del Magistero. Sul tavolo, una <span data-biglietto="mappa">mappa arrotolata</span>.</p>
+
+  <section class="gioco" id="g">
+    <h2>La slitta sui tetti</h2>
+    <p class="regole" id="regole"></p>
+    <svg class="tetti" id="svg" viewBox="0 0 100 100" role="img" aria-label="Mappa dei tetti"></svg>
+    <p class="stato" id="stato"></p>
+    <div class="comandi"><button class="piccolo" id="annulla">Annulla</button><button class="piccolo" id="ricomincia">Ricomincia</button></div>
+  </section>
+
+  <div class="scelte" id="avanti"><button class="oro" id="cima">Sali in cima alla Torre</button></div>
+  <div class="scelte indietro"><button id="atrio">Scendi nell'atrio</button></div>
+</main>
+<script>
+  const GRAFI = {
+    normale: {
+      nodi: { A: [15, 20], B: [52, 14], C: [30, 50], D: [72, 44], E: [44, 84], F: [86, 80] },
+      archi: [['A','B',1],['A','C',1],['B','C',1],['B','D',1],['C','D',1],['C','E',1],['D','E',1],['D','F',1],['E','F',1]]
+    },
+    difficile: {
+      nodi: { T: [50, 8], A: [14, 30], B: [50, 34], C: [86, 30], D: [10, 68], E: [38, 62], F: [64, 68], G: [90, 72], H: [50, 92] },
+      archi: [['T','A',4],['T','B',3],['T','C',5],['A','B',4],['B','C',3],['A','D',5],['A','E',6],['B','E',4],['B','F',5],['C','F',4],['C','G',6],
+              ['D','E',3],['E','F',2],['F','G',3],['D','H',6],['E','H',4],['F','H',5],['G','H',7]],
+      torre: 'T', fiato: 88
+    }
+  };
+  const PRIMA = ['cifrario', 'lucchetto', 'candele', 'bugiardi', 'ricetta'];
+  if (N.stanza({ richiede: () => N.risolto('lucchetto') })) {
+    const D = N.difficile(), G = GRAFI[N.modo()], g = document.getElementById('g'), svg = document.getElementById('svg');
+    document.getElementById('regole').innerHTML = D
+      ? `Parti dalla <b>Torre (T)</b>, passa su <b>ogni</b> tetto almeno una volta e torna alla Torre.<br>Le renne hanno fiato per <b>${G.fiato} leghe</b>. Tocca i camini uno dopo l'altro.`
+      : 'Passa su <b>ogni</b> tetto <b>una volta sola</b>. Parti da dove vuoi: tocca i camini uno dopo l\'altro.';
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    const linee = G.archi.map(([a, b, w]) => {
+      const [x1, y1] = G.nodi[a], [x2, y2] = G.nodi[b];
+      const l = el('line', { x1, y1, x2, y2 }); svg.appendChild(l);
+      return l;
+    });
+    if (D) G.archi.forEach(([a, b, w]) => {
+      const [x1, y1] = G.nodi[a], [x2, y2] = G.nodi[b], mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      svg.appendChild(el('circle', { cx: mx, cy: my, r: 2.9, class: 'peso-bg' }));
+      const t = el('text', { x: mx, y: my, class: 'peso' }); t.textContent = w; svg.appendChild(t);
+    });
+    const nodi = {};
+    for (const [k, [x, y]] of Object.entries(G.nodi)) {
+      const gr = el('g', { class: 'nodo' + (k === G.torre ? ' torre' : ''), tabindex: 0, role: 'button', 'aria-label': 'Camino ' + k });
+      gr.appendChild(el('circle', { cx: x, cy: y, r: 5.2 }));
+      const t = el('text', { x, y }); t.textContent = k; gr.appendChild(t);
+      gr.onclick = () => tocca(k); gr.onkeydown = (e) => { if (e.key === 'Enter') tocca(k); };
+      svg.appendChild(gr); nodi[k] = gr;
+    }
+    const arco = (a, b) => G.archi.findIndex(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    let percorso;
+    function reset() { percorso = D ? [G.torre] : []; dis(); }
+    function usi() { const u = G.archi.map(() => 0); for (let i = 1; i < percorso.length; i++) u[arco(percorso[i - 1], percorso[i])]++; return u; }
+    function lunghezza() { let s = 0; for (let i = 1; i < percorso.length; i++) s += G.archi[arco(percorso[i - 1], percorso[i])][2]; return s; }
+    function dis() {
+      const u = usi();
+      linee.forEach((l, i) => { l.classList.toggle('usato', u[i] === 1); l.classList.toggle('due', u[i] > 1); });
+      const qui = percorso[percorso.length - 1];
+      for (const k in nodi) nodi[k].classList.toggle('qui', k === qui);
+      const fatti = u.filter(x => x).length;
+      document.getElementById('stato').textContent = N.risolto('slitta') ? '' :
+        (D ? `Leghe: ${lunghezza()} su ${G.fiato} · tetti: ${fatti} su ${G.archi.length}` : `Tetti percorsi: ${fatti} su ${G.archi.length}`);
+    }
+    function tocca(k) {
+      if (N.risolto('slitta')) return;
+      if (!percorso.length) { percorso.push(k); N.suono('clic'); dis(); return; }
+      const qui = percorso[percorso.length - 1], i = arco(qui, k);
+      if (i < 0) { N.suono('no'); return; }
+      if (!D && usi()[i]) { N.suono('no'); N.popup('', '<p style="text-align:center">Su quel tetto sei già passato.</p>'); return; }
+      percorso.push(k); N.suono('clic'); dis();
+      const u = usi();
+      if (D && lunghezza() > G.fiato) {
+        N.suono('no'); N.popup('Renne sfinite!', '<p style="text-align:center">Le renne si sdraiano sulla neve. Ricomincia dalla Torre.</p>', [{ testo: 'Ricomincia' }]).then(reset); return;
+      }
+      if (u.every(x => x) && (!D || k === G.torre)) vinto();
+    }
+    function vinto() {
+      N.sigilla('slitta', g, 'Le renne nitriscono felici.');
+      g.querySelector('.comandi').hidden = true; dis();
+    }
+    document.getElementById('annulla').onclick = () => { if (percorso.length > (D ? 1 : 0)) { percorso.pop(); dis(); } };
+    document.getElementById('ricomincia').onclick = reset;
+    document.getElementById('cima').onclick = () => {
+      const n = PRIMA.filter(N.risolto).length + (N.risolto('slitta') ? 1 : 0);
+      if (n === 6) N.vai('P2_Cima.html');
+      else N.popup('', `<p style="text-align:center">La botola è sbarrata. Una vocina: «Prima riaccendi sei lucine!» <span class="nota">(${n} su 6)</span></p>`);
+    };
+    document.getElementById('atrio').onclick = () => N.vai('P2_Atrio.html');
+    reset();
+    if (N.risolto('slitta')) vinto();
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>L'Atrio della Torre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=2">
+<script src="assets/natale.js?v=2"></script>
+</head>
+<body>
+<style>
+  .stanze{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:18px 0}
+  .stanze button{min-height:96px; display:flex; flex-direction:column; justify-content:center; text-align:center; align-items:center; font-size:15.5px; padding:10px 6px}
+  .stanze .icona{font-size:30px; line-height:1.15}
+  .stanze button.ok-stanza{border-color:var(--verde)}
+  @media (max-width:420px){ .stanze{grid-template-columns:1fr 1fr} }
+  .ruote{display:flex; justify-content:center; gap:10px; margin:12px 0}
+  .ruota{display:flex; flex-direction:column; align-items:center; gap:4px}
+  .ruota button{width:58px; padding:4px 0; text-align:center; font-size:18px; border-left-width:2px}
+  .ruota .cifra{width:58px; height:70px; display:flex; align-items:center; justify-content:center; font-size:40px; font-weight:900;
+    background:#fff; border:3px solid var(--oro); border-radius:12px; font-variant-numeric:tabular-nums}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta II</p>
+    <h1>L'Atrio</h1>
+  </header>
+  <p class="storia">Gocce di cera portano in tre stanze. Sopra la scala, uno <span data-biglietto="stemma">stemma</span> con due candelieri.</p>
+  <div class="stanze" id="stanze"></div>
+
+  <section class="gioco" id="g">
+    <h2>Il lucchetto della scala</h2>
+    <p class="regole" id="regole"></p>
+    <div class="ruote" id="ruote"></div>
+    <div class="comandi"><button class="piccolo oro" id="apri">Apri</button></div>
+  </section>
+
+  <div class="scelte" id="altro">
+    <button class="oro" id="sali" hidden>Sali la scala a chiocciola</button>
+    <button class="pericolo" id="campana">Tira la corda della campana</button>
+  </div>
+  <div class="scelte indietro"><button id="cortile">Torna nel cortile</button></div>
+</main>
+<script>
+  const H_COD = { normale: '1qlg19pkwzu', difficile: '2cnqpu3rqrb' };
+  const STANZE = [
+    { pag: 'P2_Cappella.html',    icona: '🕯️', nome: 'La Cappella',  g: 'candele' },
+    { pag: 'P2_Ritratti.html',    icona: '🖼️', nome: 'I Ritratti',   g: 'bugiardi' },
+    { pag: 'P2_Laboratorio.html', icona: '🍪', nome: 'Il Laboratorio', g: 'ricetta' }
+  ];
+  if (N.stanza({ richiede: () => N.risolto('cifrario') })) {
+    const g = document.getElementById('g');
+    const box = document.getElementById('stanze');
+    STANZE.forEach(s => {
+      const b = document.createElement('button'); const ok = N.risolto(s.g);
+      if (ok) b.classList.add('ok-stanza');
+      b.innerHTML = `<span class="icona">${s.icona}</span>${s.nome}${ok ? '<span class="ok">✓</span>' : ''}`;
+      b.onclick = () => N.vai(s.pag); box.appendChild(b);
+    });
+    document.getElementById('regole').innerHTML = N.difficile()
+      ? 'Sul lucchetto: «Quanti gradini ha la scala?» <span class="nota">(meno di mille)</span>'
+      : 'Tre cifre. Gli indizi sono sparsi nella Torre.';
+    const cifre = [0, 0, 0], el = [];
+    const ruote = document.getElementById('ruote');
+    for (let i = 0; i < 3; i++) {
+      const r = document.createElement('div'); r.className = 'ruota';
+      r.innerHTML = '<button aria-label="su">▲</button><div class="cifra">0</div><button aria-label="giù">▼</button>';
+      const [su, giu] = r.querySelectorAll('button');
+      su.onclick = () => { cifre[i] = (cifre[i] + 1) % 10; N.suono('clic'); dis(); };
+      giu.onclick = () => { cifre[i] = (cifre[i] + 9) % 10; N.suono('clic'); dis(); };
+      el.push(r.querySelector('.cifra')); ruote.appendChild(r);
+    }
+    const dis = () => el.forEach((e, i) => e.textContent = cifre[i]);
+    function vinto() {
+      N.sigilla('lucchetto', g, 'Il lucchetto cade.');
+      g.querySelector('.comandi').hidden = true;
+      ruote.querySelectorAll('button').forEach(b => b.disabled = true);
+      document.getElementById('sali').hidden = false;
+    }
+    document.getElementById('apri').onclick = () => {
+      if (N.verifica(cifre.join(''), H_COD[N.modo()])) vinto();
+      else { N.suono('no'); N.popup('', '<p style="text-align:center">Clic. Il lucchetto non cede.</p>'); }
+    };
+    document.getElementById('sali').onclick = () => N.vai('P2_Osservatorio.html');
+    document.getElementById('campana').onclick = () => N.trappola('campana', 'DONG!',
+      '<p>La campana si sveglia e scarica addosso a te tutta la neve del campanile.</p>');
+    document.getElementById('cortile').onclick = () => N.vai('P2_Inizio.html');
+    dis(); if (N.risolto('lucchetto')) vinto();
+  }
+</script>
+
+</body>
+</html>

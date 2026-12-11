@@ -14,11 +14,11 @@ const N = (() => {
   /* ---------- le porte (da aggiornare ogni settimana) ---------- */
   const PORTE = {
     p1: { aperta: true,  numero: 'I',   data: 'venerdì 4 dicembre',  pagina: 'P1_Porta.html' },
-    p2: { aperta: false, numero: 'II',  data: 'venerdì 11 dicembre', pagina: 'P2_Inizio.html' },
+    p2: { aperta: true,  numero: 'II',  data: 'venerdì 11 dicembre', pagina: 'P2_Inizio.html' },
     p3: { aperta: false, numero: 'III', data: 'venerdì 18 dicembre', pagina: 'P3_Inizio.html' },
     p4: { aperta: false, numero: 'IV',  data: 'venerdì 25 dicembre', pagina: 'P4_Inizio.html' }
   };
-  const VERSIONE = '1';
+  const VERSIONE = '2';
 
   /* ---------- stato ---------- */
   const P = 'nt_';
@@ -50,8 +50,11 @@ const N = (() => {
   const nome = () => (S.leggi('nome') || '').trim() || 'Studente';
   const casa = () => (S.leggi('casa') || '').trim() || '—';
   const ALFA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  /* in modalità difficilissima i codici cambiano: così la Voce sa quale modalità è stata giocata */
   function codice(gioco) {
-    const base = hash('natale|' + normalizza(nome()) + '|' + gioco, 12);
+    const v = PORTA_DI_GIOCO[gioco];
+    const d = v && S.leggi(v + '_modo') === 'difficile' ? '|D' : '';
+    const base = hash('natale|' + normalizza(nome()) + '|' + gioco + d, 12);
     let n = parseInt(base.slice(-9), 36), out = '';
     for (let i = 0; i < 8; i++) { out += ALFA[n % 32]; n = Math.floor(n / 32) + i * 7 + 3; }
     return out.slice(0, 4) + '-' + out.slice(4);
@@ -73,7 +76,47 @@ const N = (() => {
       oggetti: { lanterna: 'una lanterna della stalla' },
       ordineOgg: ['lanterna']
     },
-    p2: { nome: 'Porta II',  prima: 'P2_Inizio.html', infermeria: 'P2_Infermeria.html', giochi: {}, ordine: [], oggetti: {}, ordineOgg: [] },
+    p2: {
+      nome: 'Porta II', prima: 'P2_Inizio.html', infermeria: 'P2_Infermeria.html', modi: true,
+      giochi: {
+        cifrario:  { nome: 'La scritta sulla porta', stanza: 'Il Cortile',         lettera: 'S', colore: '#E63946' },
+        lucchetto: { nome: 'Il lucchetto della scala', stanza: 'L\'Atrio',          lettera: 'A', colore: '#2A9D8F' },
+        candele:   { nome: 'Le candele rubate',      stanza: 'La Cappella',        lettera: 'T', colore: '#F4A300' },
+        bugiardi:  { nome: 'Chi mente?',             stanza: 'La Sala dei Ritratti', lettera: 'L', colore: '#3A86FF' },
+        ricetta:   { nome: 'La ricetta segreta',     stanza: 'Il Laboratorio',     lettera: 'L', colore: '#FF5FA2' },
+        slitta:    { nome: 'La slitta sui tetti',    stanza: 'L\'Osservatorio',     lettera: 'E', colore: '#7B2CBF' }
+      },
+      ordine: ['cifrario', 'lucchetto', 'candele', 'bugiardi', 'ricetta', 'slitta'],
+      oggetti: {}, ordineOgg: [],
+      /* biglietti nascosti: n = modalità normale, d = difficilissima */
+      biglietti: {
+        neve: { dove: 'Il Cortile',
+          n: 'Gluggagægir scrive spostando ogni lettera di <b>3 passi avanti</b> nell\'alfabeto (A→D, B→E… X→A, Y→B, Z→C).',
+          d: 'Prove di Gluggagægir: <b>SLITTA → JNDHFM</b>.<br>A=0, B=1 … Z=25 · due lettere alla volta · tutto modulo 26.<br>Una matrice 2×2 fa tutto il lavoro.' },
+        stemma: { dove: 'L\'Atrio',
+          n: 'Kertasníkir trema quando gli lasci un <b>multiplo di 4</b>.',
+          d: 'Le coppie che Kertasníkir teme: (0,0) (1,2) (3,5) (4,7) (6,10) …' },
+        cero: { dove: 'La Cappella',
+          n: 'La prima cifra è il numero delle porte del calendario.',
+          d: 'Contati a settimane, i gradini lasciano <b>4 giorni</b> in più.' },
+        cornice: { dove: 'La Sala dei Ritratti',
+          n: 'La seconda cifra è la metà della prima.',
+          d: 'Undici gradini per rampa: l\'ultima rampa ne ha <b>9</b>.' },
+        farina: { dove: 'Il Laboratorio',
+          n: 'La terza cifra è la somma delle altre due.',
+          d: 'Se i tredici Ragazzi di Yule si spartiscono i gradini, ne avanzano <b>6</b>.' },
+        bocca: { dove: 'Il Laboratorio',
+          n: 'Il ritratto n. 3 ha detto: «Qui c\'è <b>esattamente un</b> bugiardo.»',
+          d: 'Il ritratto n. 6 ha detto: «<b>Almeno 5</b> di noi mentono.»' },
+        ricettario: { dove: 'La Sala dei Ritratti',
+          n: 'Bjúgnakrækir non usa mai due volte lo stesso ingrediente.',
+          d: 'Bjúgnakrækir non usa mai due volte lo stesso ingrediente.' },
+        mappa: { dove: 'L\'Osservatorio',
+          n: 'Parti da un camino con un numero <b>dispari</b> di tetti.',
+          d: 'La slitta ripassa solo dove deve. Accoppia i camini dispari, ma non con i primi che trovi.' }
+      },
+      ordineBig: ['neve', 'stemma', 'cero', 'cornice', 'farina', 'bocca', 'ricettario', 'mappa']
+    },
     p3: { nome: 'Porta III', prima: 'P3_Inizio.html', infermeria: 'P3_Infermeria.html', giochi: {}, ordine: [], oggetti: {}, ordineOgg: [] },
     p4: { nome: 'Porta IV',  prima: 'P4_Inizio.html', infermeria: 'P4_Infermeria.html', giochi: {}, ordine: [], oggetti: {}, ordineOgg: [] }
   };
@@ -90,6 +133,9 @@ const N = (() => {
   const prendi = (o) => S.scrivi(porta() + '_o_' + o, '1');
   const segna = (k) => S.scrivi(porta() + '_' + k, '1');
   const fatto = (k) => S.leggi(porta() + '_' + k) === '1';
+  const modo = () => S.leggi(porta() + '_modo') || '';
+  const difficile = () => modo() === 'difficile';
+  function azzeraPorta(v) { S.chiavi().filter(k => k.startsWith(P + v + '_')).forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); }
 
   /* ---------- suoni (Web Audio) ---------- */
   let ctx = null;
@@ -183,10 +229,16 @@ const N = (() => {
       const d = D();
       const ogg = d.ordineOgg.filter(ha).map(o => `<li>${d.oggetti[o]}</li>`).join('');
       const giochi = d.ordine.map(g => `<li>${risolto(g) ? '<span class="ok">✓</span>' : '<span class="nota">·</span>'} ${d.giochi[g].nome}</li>`).join('');
-      popup('La tua calza', `<p class="nota">${nome()} · ${casa()}</p>
+      let big = '';
+      if (d.biglietti) {
+        const presi = d.ordineBig.filter(b => ha('b_' + b));
+        big = `<p class="nota" style="margin:12px 0 4px">Biglietti trovati: ${presi.length} su ${d.ordineBig.length}</p>`
+          + (presi.length ? '<ul class="lista biglietti">' + presi.map(b => `<li><span class="nota">${d.biglietti[b].dove}</span><br>${d.biglietti[b][difficile() ? 'd' : 'n']}</li>`).join('') + '</ul>' : '');
+      }
+      popup('La tua calza', `<p class="nota">${nome()} · ${casa()}${modo() ? ' · ' + (difficile() ? '❄ difficilissima' : 'normale') : ''}</p>
         ${lucineHtml()}
         ${ogg ? `<ul class="lista">${ogg}</ul>` : ''}
-        <ul class="lista">${giochi}</ul>`, [{ testo: 'Chiudi' }]);
+        <ul class="lista">${giochi}</ul>${big}`, [{ testo: 'Chiudi' }]);
     };
     document.body.appendChild(b);
   }
@@ -203,6 +255,28 @@ const N = (() => {
     c.innerHTML = h; document.body.prepend(c);
   }
 
+  /* ---------- biglietti nascosti ----------
+     Ogni elemento con data-biglietto="id" nasconde un biglietto.
+     In modalità normale luccica; in quella difficilissima no. */
+  function segreti() {
+    const d = D(); if (!d.biglietti) return;
+    document.querySelectorAll('[data-biglietto]').forEach(el => {
+      const id = el.dataset.biglietto, b = d.biglietti[id]; if (!b) return;
+      el.classList.add('segreto');
+      if (!difficile() && !ha('b_' + id)) el.classList.add('luccica');
+      el.setAttribute('role', 'button'); el.tabIndex = 0;
+      const apri = (e) => {
+        e.stopPropagation();
+        const nuovo = !ha('b_' + id);
+        prendi('b_' + id); el.classList.remove('luccica');
+        if (nuovo) suono('ok'); else suono('clic');
+        popup(nuovo ? 'Un biglietto!' : 'Il biglietto', `<p class="biglietto">${b[difficile() ? 'd' : 'n']}</p><p class="nota" style="text-align:center">Lo metti nella calza.</p>`);
+      };
+      el.addEventListener('click', apri);
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') apri(e); });
+    });
+  }
+
   /* ---------- ingresso in una stanza ----------
      opzioni: { richiede: () => bool, tipo: 'porta'|'neutra', immagine: bool } */
   function stanza(opz = {}) {
@@ -215,9 +289,12 @@ const N = (() => {
         const ultima = S.leggi(v + '_stanza');
         vai(ultima && ultima !== pagina() ? ultima : d.prima); return false;
       }
+      if (d.modi && !modo() && pagina() !== d.prima) { vai(d.prima); return false; }
       if (pagina() !== d.infermeria) S.scrivi(v + '_stanza', pagina());
       document.body.classList.add('porta-' + v);
+      if (modo()) document.body.classList.add('modo-' + modo());
       calza();
+      segreti();
     }
     if (opz.immagine !== false) scena();
     return true;
@@ -242,5 +319,5 @@ const N = (() => {
   return { PORTE, S, hash, normalizza, verifica, nome, casa, codice, DATI, porta, giocoDi,
            get GIOCHI() { return D().giochi; }, get ORDINE() { return D().ordine; },
            risolto, ha, prendi, segna, fatto, suono, nota, vai, popup, trappola, stanza, sigilla,
-           pagina, immagine, lucineHtml };
+           pagina, immagine, lucineHtml, modo, difficile, azzeraPorta };
 })();
