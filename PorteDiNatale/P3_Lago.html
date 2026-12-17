@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Il Lago Gelato</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=3">
+<script src="assets/natale.js?v=3"></script>
+</head>
+<body>
+<style>
+  .lago{--c:min(calc((100vw - 90px) / var(--n)), 52px); display:grid; grid-template-columns:repeat(var(--n), var(--c)); gap:2px; justify-content:center;
+    margin:14px auto; padding:8px; width:max-content; background:#BFE3F5; border-radius:16px; touch-action:none}
+  .lago div{width:var(--c); height:var(--c); border-radius:6px; background:linear-gradient(135deg,#F2FBFF,#D6F0FC); display:flex; align-items:center; justify-content:center;
+    font-size:calc(var(--c) * .62); line-height:1}
+  .lago div.roccia{background:#8C9BA8}
+  .frecce{display:grid; grid-template-columns:repeat(3, 62px); grid-template-rows:repeat(2, 52px); gap:6px; justify-content:center; margin:10px 0}
+  .frecce button{text-align:center; padding:0; font-size:24px; border-left-width:2px}
+  .frecce .su{grid-column:2} .frecce .sx{grid-column:1; grid-row:2} .frecce .giu{grid-column:2; grid-row:2} .frecce .dx{grid-column:3; grid-row:2}
+  .contamosse{text-align:center; font-weight:800}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta III · la grotta</p>
+    <h1>Il Lago Gelato</h1>
+  </header>
+  <p class="storia">In fondo alla grotta, un lago ghiacciato. Sulla riva, uno <span data-biglietto="slittino">slittino rovesciato</span>. In mezzo al ghiaccio, un regalo.</p>
+
+  <section class="gioco" id="g">
+    <h2>Il lago gelato</h2>
+    <p class="regole" id="regole"></p>
+    <div class="lago" id="lago"></div>
+    <p class="contamosse" id="conta"></p>
+    <div class="frecce">
+      <button class="su" data-d="-1,0" aria-label="su">▲</button>
+      <button class="sx" data-d="0,-1" aria-label="sinistra">◀</button>
+      <button class="giu" data-d="1,0" aria-label="giù">▼</button>
+      <button class="dx" data-d="0,1" aria-label="destra">▶</button>
+    </div>
+    <div class="comandi"><button class="piccolo" id="daccapo">Torna sulla riva</button></div>
+  </section>
+
+  <div class="scelte" id="altro"><button class="pericolo" id="sottile">Prendi la scorciatoia sul ghiaccio sottile</button></div>
+  <div class="scelte indietro"><button id="grotta">Torna nella grotta</button></div>
+</main>
+<script>
+  const LAGHI = {
+    normale:   { mappa: ['......', '..S#..', '..#..#', '#.....', '....#.', '.#R...'], max: 0 },
+    difficile: { mappa: ['....#..', '.......', '#......', '.....#.', '..#...#', '....#R.', '..#.S##'], max: 20 }
+  };
+  if (N.stanza({ richiede: () => N.risolto('rebus') })) {
+    const D = N.difficile(), g = document.getElementById('g');
+    const L = LAGHI[N.modo()], M = L.mappa, n = M.length;
+    let start, regalo;
+    M.forEach((r, i) => [...r].forEach((ch, j) => { if (ch === 'S') start = [i, j]; if (ch === 'R') regalo = [i, j]; }));
+    document.getElementById('regole').innerHTML = (D
+      ? `Sul ghiaccio non ci si ferma: si scivola finché non si sbatte contro una roccia o il bordo. Il regalo ti ferma.<br>Hai al massimo <b>${L.max} scivolate</b>.`
+      : 'Sul ghiaccio non ci si ferma: si scivola finché non si sbatte contro una roccia o il bordo. Il regalo ti ferma.');
+    const lago = document.getElementById('lago'); lago.style.setProperty('--n', n);
+    let io, mosse, occupato = false;
+    function dis() {
+      lago.innerHTML = '';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const d = document.createElement('div');
+        if (M[r][c] === '#') { d.className = 'roccia'; d.textContent = '🪨'; }
+        else if (io[0] === r && io[1] === c) d.textContent = '⛸️';
+        else if (regalo[0] === r && regalo[1] === c) d.textContent = '🎁';
+        lago.appendChild(d);
+      }
+      document.getElementById('conta').textContent = D ? `Scivolate: ${mosse} su ${L.max}` : `Scivolate: ${mosse}`;
+    }
+    function daccapo() { io = start.slice(); mosse = 0; dis(); }
+    const libero = (r, c) => r >= 0 && c >= 0 && r < n && c < n && M[r][c] !== '#';
+    function scivola(dr, dc) {
+      if (occupato || N.risolto('lago')) return;
+      if (!libero(io[0] + dr, io[1] + dc)) { N.suono('no'); return; }
+      occupato = true; mosse++;
+      const passo = () => {
+        if (libero(io[0] + dr, io[1] + dc) && !(io[0] === regalo[0] && io[1] === regalo[1])) {
+          io = [io[0] + dr, io[1] + dc]; dis(); N.nota(900 + Math.random() * 300, .05, 0, 'triangle', .02);
+          setTimeout(passo, 70);
+        } else {
+          occupato = false;
+          if (io[0] === regalo[0] && io[1] === regalo[1]) return vinto();
+          if (D && mosse >= L.max) {
+            N.suono('no');
+            N.popup('Troppe scivolate!', '<p style="text-align:center">Ti gira la testa. Torni sulla riva.</p>', [{ testo: 'Riprova' }]).then(daccapo);
+          }
+        }
+      };
+      passo();
+    }
+    document.querySelectorAll('.frecce button').forEach(b => b.onclick = () => { const [dr, dc] = b.dataset.d.split(',').map(Number); scivola(dr, dc); });
+    addEventListener('keydown', (e) => {
+      const k = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+      if (k && !document.querySelector('.velo')) { e.preventDefault(); scivola(...k); }
+    });
+    let t0 = null;
+    lago.addEventListener('pointerdown', (e) => { t0 = [e.clientX, e.clientY]; });
+    lago.addEventListener('pointerup', (e) => {
+      if (!t0) return; const dx = e.clientX - t0[0], dy = e.clientY - t0[1]; t0 = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+      if (Math.abs(dx) > Math.abs(dy)) scivola(0, Math.sign(dx)); else scivola(Math.sign(dy), 0);
+    });
+    function vinto() {
+      io = regalo.slice(); dis();
+      N.sigilla('lago', g, 'Il regalo è un paio di pattini nuovi.');
+      document.querySelectorAll('#g .comandi, #g .frecce').forEach(e => e.hidden = true);
+    }
+    document.getElementById('daccapo').onclick = daccapo;
+    document.getElementById('sottile').onclick = () => N.trappola('ghiaccio', 'CRAAACK!',
+      '<p>Il ghiaccio sottile cede. Splash! Acqua gelata fino al collo.</p>');
+    document.getElementById('grotta').onclick = () => N.vai('P3_Grotta.html');
+    daccapo();
+    if (N.risolto('lago')) vinto();
+  }
+</script>
+
+</body>
+</html>

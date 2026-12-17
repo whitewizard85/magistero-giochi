@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Grotta dei Doni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=3">
+<script src="assets/natale.js?v=3"></script>
+</head>
+<body>
+<style>
+  .stanze{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:18px 0}
+  .stanze button{min-height:96px; display:flex; flex-direction:column; justify-content:center; text-align:center; align-items:center; font-size:15.5px; padding:10px 6px}
+  .stanze .icona{font-size:30px; line-height:1.15}
+  .stanze button.ok-stanza{border-color:var(--verde)}
+  .bil{position:relative; height:120px; margin:10px 0 4px}
+  .bil .asta{position:absolute; left:8%; right:8%; top:30px; height:6px; background:#8A6A3D; border-radius:3px; transition:transform .6s}
+  .bil .perno{position:absolute; left:50%; top:30px; width:8px; height:80px; margin-left:-4px; background:#8A6A3D; border-radius:3px}
+  .bil .base{position:absolute; left:35%; right:35%; bottom:0; height:12px; background:#8A6A3D; border-radius:6px}
+  .piatto{position:absolute; top:8px; width:44%; min-height:62px; border:3px solid #C9A86A; border-top:none; border-radius:0 0 40px 40px;
+    background:#FFF8EA; display:flex; flex-wrap:wrap; justify-content:center; align-content:flex-end; padding:4px; gap:2px; transition:transform .6s}
+  .piatto.sx{left:2%} .piatto.dx{right:2%}
+  .piatto span{font-size:13px; font-weight:900; background:#fff; border:2px solid var(--linea); border-radius:8px; padding:0 4px}
+  .doni{display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin:12px 0}
+  .doni button{padding:6px 0; text-align:center; border-left-width:2px; font-size:15px; line-height:1.1}
+  .doni button .e{font-size:22px; display:block}
+  .doni button.sx{background:#FFE3E5; border-color:var(--rosso)}
+  .doni button.dx{background:#E3EEFF; border-color:#3A86FF}
+  .doni button.scelto{outline:3px solid var(--oro)}
+  .registro{font-size:15px; margin:8px 0 0; padding:0; list-style:none}
+  .registro li{padding:4px 0; border-bottom:1px dashed var(--linea)}
+  .riga-scelta{display:flex; gap:8px; justify-content:center; flex-wrap:wrap}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta III</p>
+    <h1>La Grotta dei Doni</h1>
+  </header>
+  <p class="storia">Montagne di regali rubati. Una <span data-biglietto="coperta">coperta di lana</span> copre una vecchia bilancia.</p>
+  <div class="stanze" id="stanze"></div>
+
+  <section class="gioco" id="g">
+    <h2>Il regalo col carbone</h2>
+    <p class="regole" id="regole"></p>
+    <div class="bil" aria-hidden="true">
+      <div class="perno"></div><div class="base"></div><div class="asta" id="asta"></div>
+      <div class="piatto sx" id="psx"></div><div class="piatto dx" id="pdx"></div>
+    </div>
+    <p class="nota" style="text-align:center" id="istr">Tocca un regalo: piatto sinistro, piatto destro, di nuovo fuori.</p>
+    <div class="doni" id="doni"></div>
+    <div class="comandi">
+      <button class="piccolo oro" id="pesa">Pesa</button>
+      <button class="piccolo" id="vuota">Svuota i piatti</button>
+      <button class="piccolo pericolo" id="accusa">È questo!</button>
+    </div>
+    <ul class="registro" id="registro"></ul>
+  </section>
+
+  <div class="scelte" id="altro">
+    <button class="oro" id="scendi" hidden>Scendi nella tana di Grýla</button>
+    <button class="pericolo" id="gatto">Accarezza il gattone nero</button>
+  </div>
+  <div class="scelte indietro"><button id="ingresso">Torna all'ingresso</button></div>
+</main>
+<script>
+  const STANZE = [
+    { pag: 'P3_Dispensa.html', icona: '🍲', nome: 'La Dispensa', g: 'cruciverba' },
+    { pag: 'P3_Telaio.html',   icona: '🧶', nome: 'Il Telaio',   g: 'intarsio' },
+    { pag: 'P3_Lago.html',     icona: '⛸️', nome: 'Il Lago',     g: 'lago' }
+  ];
+  if (N.stanza({ richiede: () => N.risolto('rebus') })) {
+    const D = N.difficile(), g = document.getElementById('g');
+    const box = document.getElementById('stanze');
+    STANZE.forEach(s => {
+      const b = document.createElement('button'); const ok = N.risolto(s.g);
+      if (ok) b.classList.add('ok-stanza');
+      b.innerHTML = `<span class="icona">${s.icona}</span>${s.nome}${ok ? '<span class="ok">✓</span>' : ''}`;
+      b.onclick = () => N.vai(s.pag); box.appendChild(b);
+    });
+
+    const NUM = D ? 12 : 9, MAXP = D ? 3 : 2;
+    document.getElementById('regole').innerHTML = D
+      ? `${NUM} regali. In uno Grýla ha messo il carbone, ma non sai se pesa <b>di più o di meno</b> degli altri.<br>Hai <b>${MAXP} pesate</b>: trova il regalo sbagliato e di' se è più pesante o più leggero.`
+      : `${NUM} regali. In uno Grýla ha messo il carbone: è <b>più pesante</b>.<br>Hai <b>${MAXP} pesate</b> per trovarlo.`;
+
+    /* Grýla è furba: il carbone non è in un regalo fisso.
+       Dopo ogni pesata resta sempre coerente con tutto ciò che hai visto,
+       ma lascia aperte quante più possibilità può. */
+    let ipotesi, pesate, posto, scelto;
+    function nuova() {
+      ipotesi = [];
+      for (let i = 0; i < NUM; i++) { ipotesi.push([i, 1]); if (D) ipotesi.push([i, -1]); }
+      pesate = []; posto = Array(NUM).fill(0); scelto = -1; dis();
+      inclina(0);
+    }
+    function esito(ip, sx, dx) { // 1: scende il sinistro, -1: scende il destro, 0: in equilibrio
+      const [i, s] = ip;
+      if (sx.includes(i)) return s; if (dx.includes(i)) return -s; return 0;
+    }
+    const doni = document.getElementById('doni');
+    function dis() {
+      doni.innerHTML = '';
+      for (let i = 0; i < NUM; i++) {
+        const b = document.createElement('button');
+        b.innerHTML = `<span class="e">🎁</span>${i + 1}`;
+        if (posto[i] === 1) b.classList.add('sx'); if (posto[i] === -1) b.classList.add('dx');
+        if (scelto === i) b.classList.add('scelto');
+        b.onclick = () => {
+          if (N.risolto('bilancia')) return;
+          N.suono('clic');
+          if (pesate.length >= MAXP) { scelto = i; }
+          else posto[i] = posto[i] === 0 ? 1 : posto[i] === 1 ? -1 : 0;
+          dis();
+        };
+        doni.appendChild(b);
+      }
+      const lato = (v) => posto.map((p, i) => p === v ? `<span>${i + 1}</span>` : '').join('');
+      document.getElementById('psx').innerHTML = lato(1);
+      document.getElementById('pdx').innerHTML = lato(-1);
+      document.getElementById('registro').innerHTML = pesate.map((p, k) =>
+        `<li>${k + 1}ª pesata: ${p.sx.map(x => x + 1).join(' ')} <b>contro</b> ${p.dx.map(x => x + 1).join(' ')} → ${p.e === 0 ? 'in equilibrio' : p.e === 1 ? 'scende il sinistro' : 'scende il destro'}</li>`).join('');
+      const finite = pesate.length >= MAXP;
+      document.getElementById('pesa').hidden = finite;
+      document.getElementById('vuota').hidden = finite;
+      document.getElementById('istr').textContent = finite
+        ? 'Pesate finite. Tocca il regalo col carbone, poi «È questo!».'
+        : `Pesate rimaste: ${MAXP - pesate.length}. Tocca un regalo: piatto sinistro, piatto destro, di nuovo fuori.`;
+      document.getElementById('accusa').hidden = !finite;
+    }
+    function inclina(e) {
+      const a = e * -8;
+      document.getElementById('asta').style.transform = `rotate(${a}deg)`;
+      document.getElementById('psx').style.transform = `translateY(${e * 16}px)`;
+      document.getElementById('pdx').style.transform = `translateY(${-e * 16}px)`;
+    }
+    document.getElementById('pesa').onclick = () => {
+      const sx = [], dx = [];
+      posto.forEach((p, i) => { if (p === 1) sx.push(i); if (p === -1) dx.push(i); });
+      if (!sx.length || sx.length !== dx.length) {
+        N.suono('no'); N.popup('', '<p style="text-align:center">Metti lo stesso numero di regali su ciascun piatto.</p>'); return;
+      }
+      const gruppi = { '1': [], '0': [], '-1': [] };
+      ipotesi.forEach(ip => gruppi[esito(ip, sx, dx)].push(ip));
+      let max = 0; Object.values(gruppi).forEach(v => max = Math.max(max, v.length));
+      const scelte = Object.keys(gruppi).filter(k => gruppi[k].length === max);
+      const k = scelte[Math.floor(Math.random() * scelte.length)];
+      ipotesi = gruppi[k]; const e = parseInt(k, 10);
+      pesate.push({ sx, dx, e }); posto = Array(NUM).fill(0);
+      inclina(e); N.nota(e === 0 ? 520 : 300, .3, 0, 'triangle', .08); dis();
+    };
+    document.getElementById('vuota').onclick = () => { posto = Array(NUM).fill(0); dis(); };
+    async function sbagliato() {
+      N.suono('no');
+      await N.popup('Puf!', '<p style="text-align:center">Il regalo era pieno di dolcetti. Grýla ride e rimescola tutto.</p>', [{ testo: 'Ricomincia' }]);
+      nuova();
+    }
+    document.getElementById('accusa').onclick = async () => {
+      if (scelto < 0) { N.suono('no'); N.popup('', '<p style="text-align:center">Prima tocca un regalo.</p>'); return; }
+      let segno = 1;
+      if (D) {
+        segno = await N.popup(`Il regalo ${scelto + 1}`, '<p style="text-align:center">Com\'è, rispetto agli altri?</p>',
+          [{ testo: 'Più pesante', valore: 1 }, { testo: 'Più leggero', valore: -1 }, { testo: 'Annulla', valore: 0 }]);
+        if (!segno) return;
+      }
+      const resta = ipotesi.filter(([i, s]) => i === scelto && s === segno);
+      if (resta.length && ipotesi.length === 1) vinto(); else sbagliato();
+    };
+    function vinto() {
+      N.sigilla('bilancia', g, 'Dentro c\'è un pezzo di carbone e un nastro d\'oro.');
+      document.querySelectorAll('#g .comandi, #doni, #istr').forEach(e => e.hidden = true);
+      document.getElementById('scendi').hidden = false;
+    }
+    document.getElementById('scendi').onclick = () => N.vai('P3_Tana.html');
+    document.getElementById('gatto').onclick = () => N.trappola('gatto', 'MIAOOO!',
+      '<p>È il Gatto di Yule. Ti annusa il maglione, decide che non è nuovo e ti fa rotolare fuori dalla grotta.</p>');
+    document.getElementById('ingresso').onclick = () => N.vai('P3_Inizio.html');
+    nuova();
+    if (N.risolto('bilancia')) vinto();
+  }
+</script>
+
+</body>
+</html>

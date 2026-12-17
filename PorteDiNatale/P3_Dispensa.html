@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Dispensa di Grýla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=3">
+<script src="assets/natale.js?v=3"></script>
+</head>
+<body>
+<style>
+  .schema{--c:min(calc((100vw - 74px) / 12), 40px); display:grid; grid-template-columns:repeat(12, var(--c)); justify-content:center; margin:12px auto}
+  .cella{width:var(--c); height:var(--c); position:relative}
+  .cella.bianca{background:#fff; border:1px solid #9AA7B4; margin:-.5px}
+  .cella input{width:100%; height:100%; border:none; background:transparent; text-align:center; font:inherit; font-weight:900;
+    font-size:16px; text-transform:uppercase; color:var(--inchiostro); padding:0; caret-color:transparent; border-radius:0}
+  .cella input:focus{outline:none; background:#FFF2CC}
+  .cella.parola input{background:#FFF9E6}
+  .cella.giusta input{color:var(--verde); background:var(--verde-chiaro)}
+  .cella.data input{color:#1D4ED8}
+  .cella .n{position:absolute; top:0; left:2px; font-size:9px; font-weight:800; color:var(--grigio); pointer-events:none; line-height:1}
+  .defs{display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; font-size:15px; margin-top:10px}
+  @media (max-width:520px){ .defs{grid-template-columns:1fr} }
+  .defs h3{font-size:15px; margin:6px 0 2px; color:var(--verde); text-transform:uppercase; letter-spacing:.06em}
+  .defs p{margin:0 0 4px; cursor:pointer; border-radius:6px; padding:2px 4px}
+  .defs p.attiva{background:var(--oro-chiaro)}
+  .defs p.ok{color:var(--verde); text-decoration:line-through}
+  .defs b{display:inline-block; min-width:20px}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta III · la grotta</p>
+    <h1>La Dispensa</h1>
+  </header>
+  <p class="storia">Il pentolone di Grýla borbotta. Sulla mensola, un <span data-biglietto="barattolo">barattolo di miele</span> e un foglio pieno di caselle.</p>
+
+  <section class="gioco" id="g">
+    <h2>Il cruciverba di Grýla</h2>
+    <p class="regole" id="regole"></p>
+    <div class="schema" id="schema"></div>
+    <div class="comandi"><button class="piccolo oro" id="controlla">Controlla</button></div>
+    <div class="defs" id="defs"></div>
+  </section>
+
+  <div class="scelte" id="altro"><button class="pericolo" id="stufato">Assaggia lo stufato del pentolone</button></div>
+  <div class="scelte indietro"><button id="grotta">Torna nella grotta</button></div>
+</main>
+<script>
+  /* lunghezza, riga, colonna, direzione, hash, definizione normale, definizione difficilissima */
+  const P = [
+    [7,            2, 2, 'A', '1xra130p5d1', 'Il giorno prima di Natale', 'Precede la festa, e di dormire non se ne parla'],
+    [6,            4, 3, 'A', '77272a5mg1',  'La grande cena del 24 o del 31 dicembre', 'Più che un pasto, un accrescitivo'],
+    [10,           6, 0, 'A', '1xm9dj92yt',  'Pianta dalle foglie spinose e dalle bacche rosse', 'Un foglio aspro che punge'],
+    [7,            8, 5, 'A', 'a61hy9yhdz',  'Ci sono il bue, l\'asinello e i pastori', 'Una grotta che si monta in salotto'],
+    [8,           10, 0, 'A', '1dm7o4jfnl6', 'La suonano gli zampognari', 'Ha l\'otre, ma non vende vino'],
+    [9,            0, 11, 'D', '1jre2fo8736', 'Il dolce milanese con uvetta e canditi', 'Il pane è cresciuto, e ha preso l\'uvetta'],
+    [6,            1, 0, 'D', '4071esz2cv',  'Vien di notte con le scarpe tutte rotte', 'Ha la scopa, ma non fa le pulizie'],
+    [7,            1, 3, 'D', '1rw69m4hryf', 'Chi ci passa sotto si bacia', 'Appeso in alto, fa scendere i baci'],
+    [6,            5, 9, 'D', '22t8ppg2hdq', 'La stella con la coda', 'Guidò tre stranieri senza dire una parola'],
+    [5,            6, 1, 'D', 'lg9s5s07d3',  'L\'orchessa madre dei Ragazzi di Yule', 'Mamma di tredici, e un incubo per i bambini cattivi']
+  ];
+  const PRIME = 'VCAPZPBVCG';
+  const H_TUTTO = 'c18jta1hlw', RIGHE = 11, COL = 12;
+  if (N.stanza({ richiede: () => N.risolto('rebus') })) {
+    const D = N.difficile(), g = document.getElementById('g');
+    document.getElementById('regole').innerHTML = D
+      ? 'Definizioni da enigmista. Nessun aiuto: il foglio si controlla solo quando è tutto pieno.'
+      : 'Le prime lettere te le ha lasciate Grýla. Ogni parola giusta diventa verde.';
+    const cells = {};                     // "r,c" -> { el, input, parole: [indici] }
+    const key = (r, c) => r + ',' + c;
+    const pos = (p, i) => p[3] === 'A' ? [p[1], p[2] + i] : [p[1] + i, p[2]];
+    P.forEach((p, k) => { for (let i = 0; i < p[0]; i++) { const [r, c] = pos(p, i); (cells[key(r, c)] = cells[key(r, c)] || { parole: [] }).parole.push(k); } });
+    const inizi = [...new Set(P.map(p => key(p[1], p[2])))].sort((a, b) => { const [ra, ca] = a.split(',').map(Number), [rb, cb] = b.split(',').map(Number); return ra - rb || ca - cb; });
+    const numero = {}; inizi.forEach((k, i) => numero[k] = i + 1);
+    const schema = document.getElementById('schema');
+    let attiva = -1;
+    const salvate = JSON.parse(N.S.leggi('p3_cruci') || '{}');
+    for (let r = 0; r < RIGHE; r++) for (let c = 0; c < COL; c++) {
+      const d = document.createElement('div'); d.className = 'cella';
+      const x = cells[key(r, c)];
+      if (x) {
+        d.classList.add('bianca');
+        if (numero[key(r, c)]) d.innerHTML = `<span class="n">${numero[key(r, c)]}</span>`;
+        const inp = document.createElement('input'); inp.maxLength = 1; inp.autocomplete = 'off'; inp.setAttribute('autocapitalize', 'characters');
+        inp.value = salvate[key(r, c)] || '';
+        d.appendChild(inp); x.el = d; x.input = inp; x.r = r; x.c = c;
+        inp.addEventListener('focus', () => { if (!x.parole.includes(attiva)) seleziona(x.parole[0], false); });
+        inp.addEventListener('click', () => { if (x.parole.length > 1 && document.activeElement === inp && x.parole.includes(attiva) && inp.dataset.toccato) seleziona(x.parole.find(k => k !== attiva), false); inp.dataset.toccato = '1'; });
+        inp.addEventListener('blur', () => { delete inp.dataset.toccato; });
+        inp.addEventListener('input', () => {
+          inp.value = N.normalizza(inp.value).replace(/[0-9]/g, '').slice(-1);
+          salva(); if (inp.value) avanza(x, 1);
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !inp.value) { avanza(x, -1, true); e.preventDefault(); }
+          const frecce = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] };
+          if (frecce[e.key]) { const [dr, dc] = frecce[e.key]; const y = cells[key(r + dr, c + dc)]; if (y) y.input.focus(); e.preventDefault(); }
+        });
+      }
+      schema.appendChild(d);
+    }
+    function avanza(x, passo, cancella) {
+      const p = P[attiva]; if (!p) return;
+      const i = [...Array(p[0]).keys()].find(i => { const [r, c] = pos(p, i); return r === x.r && c === x.c; });
+      const j = i + passo; if (j < 0 || j >= p[0]) return;
+      const [r, c] = pos(p, j); const y = cells[key(r, c)];
+      if (cancella && !y.input.readOnly) { y.input.value = ''; salva(); }
+      y.input.focus();
+    }
+    function seleziona(k, fuoco = true) {
+      attiva = k;
+      Object.values(cells).forEach(x => x.el.classList.toggle('parola', x.parole.includes(k)));
+      document.querySelectorAll('.defs p').forEach(p => p.classList.toggle('attiva', +p.dataset.k === k));
+      if (fuoco) { const [r, c] = pos(P[k], 0); const x = cells[key(r, c)]; const vuota = [...Array(P[k][0]).keys()].map(i => cells[key(...pos(P[k], i))]).find(y => !y.input.value); (vuota || x).input.focus(); }
+    }
+    function salva() { const o = {}; Object.entries(cells).forEach(([k, x]) => { if (x.input.value) o[k] = x.input.value; }); N.S.scrivi('p3_cruci', JSON.stringify(o)); }
+    const parola = (k) => [...Array(P[k][0]).keys()].map(i => cells[key(...pos(P[k], i))].input.value || '.').join('');
+    // definizioni
+    const defs = document.getElementById('defs');
+    ['A', 'D'].forEach(dir => {
+      const col = document.createElement('div');
+      col.innerHTML = `<h3>${dir === 'A' ? 'Orizzontali' : 'Verticali'}</h3>`;
+      P.map((p, k) => [p, k]).filter(([p]) => p[3] === dir).sort((a, b) => numero[key(a[0][1], a[0][2])] - numero[key(b[0][1], b[0][2])]).forEach(([p, k]) => {
+        const e = document.createElement('p'); e.dataset.k = k;
+        e.innerHTML = `<b>${numero[key(p[1], p[2])]}.</b> ${D ? p[6] : p[5]} <span class="nota">(${p[0]})</span>`;
+        e.onclick = () => seleziona(k); col.appendChild(e);
+      });
+      defs.appendChild(col);
+    });
+    // modalità normale: prime lettere già scritte
+    if (!D) P.forEach(p => { const x = cells[key(p[1], p[2])]; x.input.value = PRIME[P.indexOf(p)]; x.input.readOnly = true; x.el.classList.add('data'); });
+    function coloraGiuste() {
+      let tutte = true;
+      P.forEach((p, k) => {
+        const ok = N.verifica(parola(k), p[4]);
+        if (!ok) tutte = false;
+        if (!D && ok) { [...Array(p[0]).keys()].forEach(i => cells[key(...pos(p, i))].el.classList.add('giusta')); }
+        if (!D) document.querySelector(`.defs p[data-k="${k}"]`).classList.toggle('ok', ok);
+      });
+      return tutte;
+    }
+    function vinto() {
+      Object.values(cells).forEach(x => { x.input.readOnly = true; x.el.classList.add('giusta'); });
+      N.sigilla('cruciverba', g, 'Sotto il foglio c\'era una chiave di zucchero.');
+      g.querySelector('.comandi').hidden = true;
+    }
+    document.getElementById('controlla').onclick = () => {
+      const tutto = P.map((p, k) => parola(k)).join('');
+      if (N.verifica(tutto, H_TUTTO)) { coloraGiuste(); vinto(); return; }
+      N.suono('no');
+      if (D) {
+        const piene = !tutto.includes('.');
+        N.popup('', `<p style="text-align:center">${piene ? 'Grýla sbuffa: c\'è qualcosa che non va.' : 'Il foglio non è ancora pieno.'}</p>`);
+      } else { coloraGiuste(); N.popup('', '<p style="text-align:center">Le parole giuste ora sono verdi. Le altre no.</p>'); }
+    };
+    document.getElementById('stufato').onclick = () => N.trappola('stufato', 'Puah!',
+      '<p>Lo stufato di Grýla sa di calzini bolliti. Il mondo comincia a girare.</p>');
+    document.getElementById('grotta').onclick = () => N.vai('P3_Grotta.html');
+    if (N.risolto('cruciverba')) vinto();
+    else if (!D) coloraGiuste();
+  }
+</script>
+
+</body>
+</html>

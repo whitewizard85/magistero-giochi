@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>La Tana di Grýla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=3">
+<script src="assets/natale.js?v=3"></script>
+</head>
+<body>
+<style>
+  .quadri{display:grid; grid-template-columns:1fr; gap:10px; margin:12px 0}
+  @media (min-width:600px){ .quadri{grid-template-columns:1fr 1fr} }
+  .quadri svg{width:100%; height:auto; display:block; border-radius:12px; border:3px solid #fff; box-shadow:0 3px 12px rgba(0,0,0,.12); cursor:crosshair; touch-action:manipulation}
+  .quadri .et{font-size:13px; text-align:center; color:var(--grigio); font-weight:800; margin:2px 0 0}
+  .contatore{text-align:center; font-weight:800}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta III · la grotta</p>
+    <h1>La Tana di Grýla</h1>
+  </header>
+  <p class="storia">Leppalúði, il marito di Grýla, russa con la <span data-biglietto="pipa">pipa</span> in bocca. Alle pareti, due quadri della stessa cucina.</p>
+
+  <section class="gioco" id="g">
+    <h2>Le due cucine</h2>
+    <p class="regole" id="regole"></p>
+    <div class="quadri" id="quadri"></div>
+    <p class="contatore" id="conta"></p>
+  </section>
+
+  <div class="scelte" id="altro">
+    <button class="oro" id="focolare" hidden>Vai al focolare di Grýla</button>
+    <p class="nota" id="attesa" style="text-align:center">Grýla ti aspetta al focolare quando avrai riacceso tutte e sei le lucine.</p>
+  </div>
+  <div class="scelte indietro"><button id="grotta">Torna nella grotta</button></div>
+</main>
+<script>
+  /* differenze: id, centro x, centro y, raggio */
+  const DIFF = {
+    normale:   [['luna', 82, 40, 16], ['calza', 40, 118, 20], ['vapore', 200, 104, 20], ['puntale', 270, 90, 14], ['coda', 116, 158, 16]],
+    difficile: [['stella', 52, 66, 9], ['fiamma', 172, 42, 9], ['righe', 40, 116, 18], ['manico', 233, 138, 9], ['palla', 281, 139, 8], ['occhio', 100, 137, 7], ['pomello', 200, 121, 8]]
+  };
+  function quadro(x) { // x: insieme delle differenze attive in questo quadro
+    const h = (k) => x.has(k);
+    return `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="320" height="200" fill="#FFF3E2"/><rect y="160" width="320" height="40" fill="#E9D3B0"/>
+      <rect x="20" y="18" width="86" height="66" rx="4" fill="#1E3A5F" stroke="#8A5A2B" stroke-width="5"/>
+      <line x1="63" y1="18" x2="63" y2="84" stroke="#8A5A2B" stroke-width="3"/><line x1="20" y1="51" x2="106" y2="51" stroke="#8A5A2B" stroke-width="3"/>
+      ${h('luna') ? '' : '<circle cx="82" cy="36" r="10" fill="#FFF2A8"/>'}
+      <circle cx="36" cy="32" r="2.4" fill="#fff"/>${h('stella') ? '' : '<circle cx="52" cy="66" r="2.4" fill="#fff"/>'}<circle cx="92" cy="72" r="2.4" fill="#fff"/>
+      <rect x="130" y="70" width="176" height="6" fill="#8A5A2B"/>
+      ${[148, 168, 188].map(cx => `<rect x="${cx}" y="48" width="8" height="22" fill="#E63946"/>` + (cx === 168 && h('fiamma') ? '' : `<ellipse cx="${cx + 4}" cy="42" rx="3.5" ry="6" fill="#F4A300"/>`)).join('')}
+      <rect x="212" y="44" width="22" height="26" rx="3" fill="#CDEFE4" stroke="#2A9D8F" stroke-width="2"/><rect x="210" y="40" width="26" height="6" fill="#2A9D8F"/>
+      <rect x="244" y="50" width="20" height="20" rx="3" fill="#FFE8A8" stroke="#E9A100" stroke-width="2"/><rect x="242" y="46" width="24" height="6" fill="#E9A100"/>
+      <line x1="40" y1="92" x2="40" y2="100" stroke="#5E6B78" stroke-width="2"/>
+      <path d="M30 100 h22 v34 q0 8 8 10 h6 q8 2 6 10 h-26 q-16 0 -16 -14 z" fill="${h('calza') ? '#1F8A5B' : '#D62839'}"/>
+      <rect x="30" y="100" width="22" height="7" fill="#fff"/>
+      ${(h('righe') ? [116, 126] : [114, 121, 128]).map(y => `<line x1="31" y1="${y}" x2="51" y2="${y}" stroke="#fff" stroke-width="2.5"/>`).join('')}
+      ${h('vapore') ? '' : '<path d="M186 116 q-6 -8 0 -16 t0 -16" fill="none" stroke="#B7C3CF" stroke-width="3"/><path d="M200 114 q-6 -8 0 -16 t0 -16" fill="none" stroke="#B7C3CF" stroke-width="3"/><path d="M214 116 q-6 -8 0 -16 t0 -16" fill="none" stroke="#B7C3CF" stroke-width="3"/>'}
+      <rect x="170" y="128" width="60" height="34" rx="8" fill="#3F4852"/><rect x="166" y="124" width="68" height="7" rx="3" fill="#56616D"/>
+      ${h('pomello') ? '' : '<circle cx="200" cy="121" r="4" fill="#56616D"/>'}
+      <rect x="160" y="134" width="10" height="5" rx="2" fill="#3F4852"/>${h('manico') ? '' : '<rect x="230" y="134" width="10" height="5" rx="2" fill="#3F4852"/>'}
+      <polygon points="270,96 300,162 240,162" fill="#1F8A5B"/><rect x="265" y="162" width="10" height="10" fill="#8A5A2B"/>
+      ${h('puntale') ? '' : '<polygon points="270,82 273,90 281,90 275,95 277,103 270,98 263,103 265,95 259,90 267,90" fill="#F4C20D"/>'}
+      <circle cx="262" cy="125" r="4" fill="#E63946"/><circle cx="281" cy="139" r="4" fill="${h('palla') ? '#7B2CBF' : '#3A86FF'}"/><circle cx="257" cy="150" r="4" fill="#F4A300"/><circle cx="284" cy="155" r="4" fill="#FF5FA2"/>
+      <ellipse cx="96" cy="164" rx="20" ry="13" fill="#2B2B33"/><circle cx="95" cy="140" r="12" fill="#2B2B33"/>
+      <polygon points="85,133 86,120 93,130" fill="#2B2B33"/><polygon points="105,133 104,120 97,130" fill="#2B2B33"/>
+      <circle cx="90" cy="138" r="2.4" fill="#F4C20D"/>
+      ${h('occhio') ? '<line x1="97" y1="138" x2="103" y2="138" stroke="#F4C20D" stroke-width="2"/>' : '<circle cx="100" cy="138" r="2.4" fill="#F4C20D"/>'}
+      ${h('coda') ? '' : '<path d="M114 168 q16 -2 10 -22 q-2 -6 4 -8" fill="none" stroke="#2B2B33" stroke-width="5" stroke-linecap="round"/>'}
+      <g id="cerchi"></g></svg>`;
+  }
+  if (N.stanza({ richiede: () => N.risolto('bilancia') })) {
+    const D = N.difficile(), g = document.getElementById('g');
+    const LISTA = DIFF[N.modo()], MAXERR = D ? 5 : 0;
+    document.getElementById('regole').innerHTML = D
+      ? `Leppalúði ha copiato il quadro, ma ha sbagliato <b>${LISTA.length}</b> dettagli. Toccali in uno dei due quadri.<br>Dopo ${MAXERR} tocchi a vuoto si sveglia e i segni spariscono.`
+      : `I due quadri hanno <b>${LISTA.length} differenze</b>. Toccale in uno dei due quadri.`;
+    const box = document.getElementById('quadri');
+    box.innerHTML = `<div>${quadro(new Set())}<p class="et">Il quadro di Grýla</p></div><div>${quadro(new Set(LISTA.map(d => d[0])))}<p class="et">La copia di Leppalúði</p></div>`;
+    let trovate = new Set(), errori = 0;
+    function dis() {
+      box.querySelectorAll('#cerchi').forEach(c => c.innerHTML = LISTA.filter(d => trovate.has(d[0])).map(d =>
+        `<circle cx="${d[1]}" cy="${d[2]}" r="${Math.max(d[3], 10)}" fill="none" stroke="#E63946" stroke-width="3"/>`).join(''));
+      document.getElementById('conta').textContent = `Trovate: ${trovate.size} su ${LISTA.length}` + (D ? ` · tocchi a vuoto: ${errori} su ${MAXERR}` : '');
+    }
+    box.querySelectorAll('svg').forEach(svg => svg.addEventListener('click', (e) => {
+      if (N.risolto('differenze')) return;
+      const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+      const q = p.matrixTransform(svg.getScreenCTM().inverse());
+      const d = LISTA.find(d => !trovate.has(d[0]) && Math.hypot(q.x - d[1], q.y - d[2]) <= d[3] + 3);
+      if (d) {
+        trovate.add(d[0]); N.nota(880, .2, 0, 'triangle', .08); dis();
+        if (trovate.size === LISTA.length) vinto();
+      } else if (!LISTA.some(d => Math.hypot(q.x - d[1], q.y - d[2]) <= d[3] + 3)) {
+        N.suono('no');
+        if (D) {
+          errori++; dis();
+          if (errori >= MAXERR) {
+            N.popup('Leppalúði si sveglia!', '<p style="text-align:center">Brontola, cancella tutti i tuoi segni e si rimette a russare.</p>', [{ testo: 'Ricomincia' }])
+              .then(() => { trovate = new Set(); errori = 0; dis(); });
+          }
+        }
+      }
+    }));
+    function vinto() {
+      trovate = new Set(LISTA.map(d => d[0])); dis();
+      N.sigilla('differenze', g, 'Dietro il quadro c\'è un sacchetto di caramelle.');
+      document.getElementById('conta').hidden = true;
+      if (N.ORDINE.every(N.risolto)) { document.getElementById('focolare').hidden = false; document.getElementById('attesa').hidden = true; }
+    }
+    if (N.ORDINE.every(N.risolto)) { document.getElementById('focolare').hidden = false; document.getElementById('attesa').hidden = true; }
+    document.getElementById('focolare').onclick = () => N.vai('P3_Fine.html');
+    document.getElementById('grotta').onclick = () => N.vai('P3_Grotta.html');
+    dis();
+    if (N.risolto('differenze')) vinto();
+  }
+</script>
+
+</body>
+</html>

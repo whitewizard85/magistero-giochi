@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Il Focolare di Grýla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=3">
+<script src="assets/natale.js?v=3"></script>
+</head>
+<body>
+<style>
+  .domanda{margin-top:20px}
+  .pergamena{margin-top:22px; padding:18px 16px; background:#fff; border:3px solid var(--oro); border-radius:18px}
+  table.codici{width:100%; border-collapse:collapse; margin:14px 0; font-size:16px}
+  table.codici td{padding:7px 4px; border-bottom:1px solid var(--linea); vertical-align:top}
+  table.codici td.codice{font-weight:900; white-space:nowrap; text-align:right; letter-spacing:.06em}
+  .dono{font-size:64px; text-align:center; line-height:1; margin:6px 0; filter:drop-shadow(0 0 14px #FFD54A)}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta III</p>
+    <h1>Il Focolare di Grýla</h1>
+  </header>
+  <p class="storia">Grýla è seduta davanti al fuoco, in mezzo ai regali del Magistero. Sorride, con tutti i denti che le restano.</p>
+  <p class="storia">Le tue sei lucine:</p>
+  <div id="filo"></div>
+  <div class="domanda" id="domanda">
+    <p class="storia">«Uno di questi è per te. Che cos'è?»</p>
+    <p><input type="text" id="risposta" maxlength="20" placeholder="La risposta" autocomplete="off"></p>
+    <div class="scelte" style="margin:10px 0 0"><button class="oro" id="rispondi">Rispondi</button></div>
+  </div>
+  <div class="pergamena" id="pergamena" hidden></div>
+  <div class="scelte indietro"><button id="torna">Torna nella tana</button></div>
+</main>
+<script>
+  const H_PAROLA = 'vxb8hkymq5';
+  if (N.stanza({ richiede: () => N.ORDINE.every(N.risolto) })) {
+    document.getElementById('filo').innerHTML = N.lucineHtml();
+    function pergamena() {
+      document.getElementById('domanda').hidden = true;
+      const righe = N.ORDINE.map(x => `<tr><td>${N.GIOCHI[x].nome}<br><span class="nota">${N.GIOCHI[x].stanza}</span></td><td class="codice">${N.codice(x)}</td></tr>`).join('');
+      const cadute = parseInt(N.S.leggi('p3_cadute') || '0', 10) || 0;
+      const big = N.DATI.p3.ordineBig.filter(b => N.ha('b_' + b)).length;
+      const p = document.getElementById('pergamena'); p.hidden = false;
+      p.innerHTML = `<div class="dono">🎁</div>
+        <p class="storia">Grýla ti consegna il tuo regalo. Gli altri tornano al Magistero sulla slitta dei suoi tredici figli.</p>
+        <p><strong>${N.nome()}</strong> · ${N.casa()}<br>
+        <strong>Modalità: ${N.difficile() ? '❄ DIFFICILISSIMA' : 'normale'}</strong><br>
+        <span class="nota">Parola: REGALO · Biglietti trovati: ${big} su ${N.DATI.p3.ordineBig.length} · Visite in infermeria: ${cadute}</span></p>
+        <table class="codici">${righe}</table>
+        <p>Manda alla <strong>Voce del Magistero</strong>, in privato, la parola, la modalità e i sei codici (va bene uno screenshot). Poi commenta «fatto» sotto il post.</p>`;
+      N.S.scrivi('p3_fine', '1');
+    }
+    document.getElementById('rispondi').onclick = () => {
+      if (N.verifica(document.getElementById('risposta').value, H_PAROLA)) { N.segna('fine'); N.suono('ok'); pergamena(); }
+      else { N.suono('no'); N.popup('', '<p style="text-align:center">Grýla scuote la testa. «Guarda le tue lucine!»</p>'); }
+    };
+    document.getElementById('torna').onclick = () => N.vai('P3_Tana.html');
+    if (N.fatto('fine')) pergamena();
+  }
+</script>
+
+</body>
+</html>

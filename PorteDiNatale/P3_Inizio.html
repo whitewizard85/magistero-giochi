@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>L'Ingresso della Grotta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=3">
+<script src="assets/natale.js?v=3"></script>
+</head>
+<body>
+<style>
+  .modi{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px 0}
+  .modi button{min-height:150px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px}
+  .modi .icona{font-size:38px; line-height:1}
+  .modi .nome{font-family:"Mountains of Christmas",serif; font-size:30px; line-height:1}
+  .modi .desc{font-size:14px; color:var(--grigio); font-weight:700}
+  .modi button.difficile{border-left-color:#1D4ED8}
+  .modi button.difficile:hover{background:#E3EEFF}
+  .rebus{display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; margin:14px 0 8px}
+  .fig{position:relative; width:96px; height:110px; background:#F3F8FF; border:3px solid #CFE0F5; border-radius:14px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center}
+  .fig .em{font-size:56px; line-height:1}
+  .fig .otto{font-family:Georgia,serif; font-size:78px; font-weight:900; color:#2F4F3A; line-height:1}
+  .fig svg{width:74px; height:74px}
+  .fig .lett{position:absolute; top:38%; left:50%; transform:translate(-50%,-50%); font-family:Georgia,serif; font-weight:900;
+    font-size:30px; color:var(--rosso); text-shadow:0 0 4px #fff, 0 0 8px #fff; letter-spacing:.04em}
+  .op{font-size:26px; font-weight:900; color:var(--rosso)}
+  .chiave{text-align:center; font-weight:900; letter-spacing:.1em; color:#1D4ED8; font-size:18px}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta III</p>
+    <h1>L'Ingresso della Grotta</h1>
+    <span class="modo-badge" id="badge" hidden></span>
+  </header>
+  <p class="storia">I regali del Magistero sono spariti. Le impronte enormi portano alla grotta di Grýla, la madre dei Ragazzi di Yule.</p>
+
+  <div id="scegli" hidden>
+    <p class="storia"><strong>Come vuoi giocare?</strong></p>
+    <div class="modi">
+      <button id="normale"><span class="icona">🎁</span><span class="nome">Normale</span><span class="desc">giochi di Natale</span></button>
+      <button id="difficile" class="difficile"><span class="icona">❄️</span><span class="nome">Difficilissima</span><span class="desc">per chi si annoia</span></button>
+    </div>
+    <p class="nota" style="text-align:center">Si sceglie una volta. I codici delle due modalità sono diversi.</p>
+  </div>
+
+  <div id="ingresso" hidden>
+    <p class="storia">Sulla roccia, accanto a un <span data-biglietto="ghiacciolo">ghiacciolo</span>, qualcuno ha inciso delle figure.</p>
+    <section class="gioco" id="g">
+      <h2>Il rebus sulla roccia</h2>
+      <p class="regole" id="regole"></p>
+      <div class="rebus" id="rebus"></div>
+      <p class="chiave" id="chiave" hidden></p>
+      <p><input type="text" id="parola" maxlength="40" placeholder="La soluzione" autocomplete="off"></p>
+      <div class="comandi"><button class="piccolo oro" id="prova">Pronuncia la soluzione</button></div>
+    </section>
+    <div class="scelte" id="avanti" hidden><button class="oro" id="entra">Entra nella grotta</button></div>
+    <div class="scelte indietro">
+      <button id="cal">Torna al calendario</button>
+      <button class="piccolo" id="cambia" style="align-self:center">Cambia modalità (ricomincia la Porta III)</button>
+    </div>
+  </div>
+</main>
+<script>
+  const H = { normale: '1to43k3kprh', difficile: 'yztt2idjnu' };
+  const ALA = '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M8 62 C 14 30, 40 12, 74 10 C 66 18, 64 22, 70 24 C 58 28, 56 32, 62 35 C 50 38, 48 42, 54 46 C 42 48, 38 52, 42 56 C 30 58, 20 60, 8 62 Z" fill="#fff" stroke="#3A86FF" stroke-width="3" stroke-linejoin="round"/><path d="M14 56 C 26 40, 42 28, 64 18" fill="none" stroke="#9EC1FF" stroke-width="2"/></svg>';
+  if (N.stanza({ tipo: 'porta' })) {
+    const g = document.getElementById('g');
+    function mostra() {
+      const m = N.modo();
+      document.getElementById('scegli').hidden = !!m;
+      document.getElementById('ingresso').hidden = !m;
+      if (!m) return;
+      const b = document.getElementById('badge'); b.hidden = false;
+      b.textContent = m === 'difficile' ? '❄ difficilissima' : 'normale';
+      const r = document.getElementById('rebus');
+      if (m === 'difficile') {
+        document.getElementById('regole').textContent = 'Un rebus vero: lettere e figure, da leggere in fila.';
+        r.innerHTML = `<div class="fig"><span class="otto">8</span><span class="lett">S</span></div>
+          <div class="fig">${ALA}<span class="lett">L</span></div>
+          <div class="fig"><span class="em">👼</span><span class="lett">DELL</span></div>`;
+        const k = document.getElementById('chiave'); k.hidden = false; k.textContent = '( 5  1’3  4’6 )';
+      } else {
+        document.getElementById('regole').textContent = 'La parola d\'ordine è un dolce di Natale.';
+        r.innerHTML = `<div class="fig"><span class="em">🗼</span></div><span class="op">− E</span>
+          <span class="op">+</span><div class="fig"><span class="em">🦁</span></div><span class="op">− LE</span>`;
+      }
+      if (N.risolto('rebus')) vinto();
+    }
+    function scegli(m) { N.S.scrivi('p3_modo', m); N.suono('clic'); N.vai('P3_Inizio.html'); }
+    document.getElementById('normale').onclick = () => scegli('normale');
+    document.getElementById('difficile').onclick = async () => {
+      const r = await N.popup('Difficilissima', '<p style="text-align:center">Giochi molto più duri, e i biglietti nascosti non luccicano.<br>Sicuro?</p>',
+        [{ testo: 'Sì, voglio soffrire', classe: 'pericolo', valore: 1 }, { testo: 'Ci ripenso', valore: 0 }]);
+      if (r) scegli('difficile');
+    };
+    function vinto() {
+      N.sigilla('rebus', g, 'La roccia si sposta.');
+      document.getElementById('avanti').hidden = false;
+      g.querySelector('.comandi').hidden = true;
+      document.getElementById('parola').disabled = true;
+    }
+    document.getElementById('prova').onclick = () => {
+      if (N.verifica(document.getElementById('parola').value, H[N.modo()])) vinto();
+      else { N.suono('no'); N.popup('', '<p style="text-align:center">La roccia non si muove.</p>'); }
+    };
+    document.getElementById('entra').onclick = () => N.vai('P3_Grotta.html');
+    document.getElementById('cal').onclick = () => N.vai('Calendario.html');
+    document.getElementById('cambia').onclick = async () => {
+      const r = await N.popup('Cambiare modalità?', '<p style="text-align:center">Perderai tutto quello che hai fatto nella Porta III.</p>',
+        [{ testo: 'Sì, ricomincia', classe: 'pericolo', valore: 1 }, { testo: 'No', valore: 0 }]);
+      if (r) { N.azzeraPorta('p3'); N.vai('P3_Inizio.html'); }
+    };
+    mostra();
+  }
+</script>
+
+</body>
+</html>

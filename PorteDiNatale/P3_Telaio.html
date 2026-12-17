@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Il Telaio di Grýla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/natale.css?v=3">
+<script src="assets/natale.js?v=3"></script>
+</head>
+<body>
+<style>
+  .baule{--c:min(15vw, 58px); display:grid; grid-template-columns:repeat(5, var(--c)); gap:3px; justify-content:center; margin:14px auto;
+    padding:10px; background:#8A5A2B; border-radius:14px; width:max-content; box-shadow:inset 0 0 0 4px #6B4220}
+  .baule div{width:var(--c); height:var(--c); background:#E9D3B0; border-radius:6px; display:flex; align-items:center; justify-content:center;
+    font-family:Georgia,serif; font-weight:900; font-size:calc(var(--c) * .5); cursor:pointer; color:#3B2A1A}
+  .baule div.pieno{background:var(--t)}
+  .baule div.nero{background:#3B2A1A}
+  .baule div.anteprima{outline:3px dashed var(--oro); outline-offset:-3px}
+  .vassoio{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:12px 0}
+  .tessera{--t:#fff; display:grid; gap:2px; padding:6px; border:2px solid var(--linea); border-radius:10px; background:#fff; cursor:pointer}
+  .tessera.sel{border-color:var(--oro); box-shadow:0 0 0 4px var(--oro-chiaro)}
+  .tessera i{width:28px; height:28px; border-radius:4px; display:flex; align-items:center; justify-content:center; font-style:normal;
+    font-family:Georgia,serif; font-weight:900; font-size:16px; color:#3B2A1A}
+  .tessera i.l{background:var(--t)} .tessera i.n{background:#3B2A1A}
+</style>
+<main>
+  <header class="titolo">
+    <p class="luogo">Porta III · la grotta</p>
+    <h1>Il Telaio</h1>
+  </header>
+  <p class="storia">Accanto al telaio, un <span data-biglietto="rocchetto">rocchetto di lana rossa</span> e un vecchio baule col coperchio a intarsio. Le tessere sono saltate via.</p>
+
+  <section class="gioco" id="g">
+    <h2>L'intarsio del baule</h2>
+    <p class="regole" id="regole"></p>
+    <div class="baule" id="baule"></div>
+    <div class="comandi"><button class="piccolo" id="ruota" hidden>↻ Ruota la tessera</button><button class="piccolo" id="svuota">Togli tutte le tessere</button></div>
+    <div class="vassoio" id="vassoio"></div>
+  </section>
+
+  <div class="scelte indietro"><button id="grotta">Torna nella grotta</button></div>
+</main>
+<script>
+  const TESSERE = {
+    normale: [
+      [[[0,0],'T'],[[0,1],'#'],[[1,0],'E'],[[1,1],'T']],
+      [[[0,0],'R'],[[1,0],'T'],[[2,0],'A'],[[2,1],'B']],
+      [[[0,0],'A'],[[1,0],'R'],[[2,0],'E']],
+      [[[0,0],'C'],[[0,1],'A'],[[0,2],'L'],[[1,0],'A'],[[1,1],'#']],
+      [[[0,1],'E'],[[1,0],'E'],[[1,1],'N'],[[1,2],'N'],[[2,0],'#']],
+      [[[0,0],'Z'],[[0,1],'A'],[[1,0],'#'],[[1,1],'M']]
+    ],
+    difficile: [
+      [[[0,0],'B'],[[1,0],'A'],[[1,1],'#']],
+      [[[0,0],'C'],[[1,0],'A'],[[1,1],'M']],
+      [[[0,0],'R'],[[0,1],'E'],[[1,1],'T']],
+      [[[0,1],'A'],[[1,0],'#'],[[1,1],'B']],
+      [[[0,0],'#'],[[1,0],'R'],[[1,1],'E']],
+      [[[0,0],'R'],[[0,1],'I'],[[0,2],'N'],[[1,1],'S']],
+      [[[0,0],'C'],[[0,1],'U'],[[1,1],'#']],
+      [[[0,0],'O'],[[1,0],'L'],[[2,0],'A']]
+    ]
+  };
+  const H = { normale: '1x53bl723eg', difficile: '1ld4v6ieps2' };
+  const TINTE = ['#FFD6D9', '#CDEFE4', '#FFE8A8', '#D6E5FF', '#FFD9EC', '#E5D6F7', '#FFE0C2', '#D9F2C7'];
+  if (N.stanza({ richiede: () => N.risolto('rebus') })) {
+    const D = N.difficile(), g = document.getElementById('g'), n = 5;
+    document.getElementById('regole').innerHTML = D
+      ? 'Rimetti le tessere nel coperchio: righe e colonne devono formare parole. Le tessere si possono <b>ruotare</b>.'
+      : 'Rimetti le tessere nel coperchio: righe e colonne devono formare parole.<br><span class="nota">Tocca una tessera, poi la casella dove va il suo angolo in alto a sinistra.</span>';
+    document.getElementById('ruota').hidden = !D;
+    const norm = (t) => { const r0 = Math.min(...t.map(x => x[0][0])), c0 = Math.min(...t.map(x => x[0][1])); return t.map(([[r, c], ch]) => [[r - r0, c - c0], ch]); };
+    const ruota = (t) => norm(t.map(([[r, c], ch]) => [[c, -r], ch]));
+    // tessere mescolate (e, in difficilissima, già ruotate)
+    let T = TESSERE[N.modo()].map((t, i) => ({ id: i, celle: t, tinta: TINTE[i] }));
+    for (let i = T.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [T[i], T[j]] = [T[j], T[i]]; }
+    if (D) T.forEach(t => { const k = Math.floor(Math.random() * 4); for (let i = 0; i < k; i++) t.celle = ruota(t.celle); });
+    let posti = {}, sel = null;                 // posti[id] = [r, c]
+    const griglia = () => {
+      const G = Array.from({ length: n }, () => Array(n).fill(null));
+      T.forEach(t => { const p = posti[t.id]; if (p) t.celle.forEach(([[r, c], ch]) => G[p[0] + r][p[1] + c] = { ch, t }); });
+      return G;
+    };
+    const baule = document.getElementById('baule'), vassoio = document.getElementById('vassoio');
+    function dis() {
+      const G = griglia(); baule.innerHTML = '';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const d = document.createElement('div'); const x = G[r][c];
+        if (x) { d.classList.add(x.ch === '#' ? 'nero' : 'pieno'); d.style.setProperty('--t', x.t.tinta); d.textContent = x.ch === '#' ? '' : x.ch; }
+        d.onclick = () => tocca(r, c, x);
+        baule.appendChild(d);
+      }
+      vassoio.innerHTML = '';
+      T.filter(t => !posti[t.id]).forEach(t => {
+        const h = Math.max(...t.celle.map(x => x[0][0])) + 1, w = Math.max(...t.celle.map(x => x[0][1])) + 1;
+        const e = document.createElement('div'); e.className = 'tessera' + (sel === t ? ' sel' : '');
+        e.style.gridTemplateColumns = `repeat(${w}, 28px)`; e.style.setProperty('--t', t.tinta);
+        for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+          const x = t.celle.find(([[a, b]]) => a === r && b === c); const i = document.createElement('i');
+          if (x) { i.className = x[1] === '#' ? 'n' : 'l'; i.textContent = x[1] === '#' ? '' : x[1]; }
+          e.appendChild(i);
+        }
+        e.onclick = () => { if (N.risolto('intarsio')) return; sel = sel === t ? null : t; N.suono('clic'); dis(); };
+        vassoio.appendChild(e);
+      });
+    }
+    function tocca(r, c, x) {
+      if (N.risolto('intarsio')) return;
+      if (x && !sel) { delete posti[x.t.id]; N.suono('clic'); dis(); return; }
+      if (!sel) { if (x) { delete posti[x.t.id]; dis(); } return; }
+      const G = griglia();
+      const ok = sel.celle.every(([[a, b]]) => r + a < n && c + b < n && !G[r + a][c + b]);
+      if (!ok) { N.suono('no'); return; }
+      posti[sel.id] = [r, c]; sel = null; N.suono('clic'); dis(); controlla();
+    }
+    function controlla() {
+      if (T.some(t => !posti[t.id])) return;
+      const s = griglia().map(r => r.map(x => x.ch).join('')).join('');
+      if (N.verifica(s, H[N.modo()])) { N.S.scrivi('p3_baule', s); vinto(); }
+      else { N.suono('no'); N.popup('', '<p style="text-align:center">Il coperchio è pieno, ma le parole non tornano.</p>'); }
+    }
+    function vinto() {
+      N.sigilla('intarsio', g, 'Il baule si apre: è pieno di gomitoli colorati.');
+      g.querySelector('.comandi').hidden = true; vassoio.hidden = true;
+    }
+    document.getElementById('ruota').onclick = () => { if (!sel) { N.suono('no'); N.popup('', '<p style="text-align:center">Prima tocca una tessera.</p>'); return; } sel.celle = ruota(sel.celle); N.suono('clic'); dis(); };
+    document.getElementById('svuota').onclick = () => { posti = {}; sel = null; dis(); };
+    document.getElementById('grotta').onclick = () => N.vai('P3_Grotta.html');
+    if (N.risolto('intarsio')) {
+      // mostra il coperchio completo
+      const SOL = N.S.leggi('p3_baule') || '';
+      baule.innerHTML = SOL.split('').map(ch => `<div class="${ch === '#' ? 'nero' : 'pieno'}" style="--t:#FFE8A8">${ch === '#' ? '' : ch}</div>`).join('');
+      vinto();
+    } else dis();
+  }
+</script>
+
+</body>
+</html>

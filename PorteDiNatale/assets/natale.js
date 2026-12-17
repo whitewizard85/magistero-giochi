@@ -15,10 +15,10 @@ const N = (() => {
   const PORTE = {
     p1: { aperta: true,  numero: 'I',   data: 'venerdì 4 dicembre',  pagina: 'P1_Porta.html' },
     p2: { aperta: true,  numero: 'II',  data: 'venerdì 11 dicembre', pagina: 'P2_Inizio.html' },
-    p3: { aperta: false, numero: 'III', data: 'venerdì 18 dicembre', pagina: 'P3_Inizio.html' },
+    p3: { aperta: true,  numero: 'III', data: 'venerdì 18 dicembre', pagina: 'P3_Inizio.html' },
     p4: { aperta: false, numero: 'IV',  data: 'venerdì 25 dicembre', pagina: 'P4_Inizio.html' }
   };
-  const VERSIONE = '2';
+  const VERSIONE = '3';
 
   /* ---------- stato ---------- */
   const P = 'nt_';
@@ -117,7 +117,40 @@ const N = (() => {
       },
       ordineBig: ['neve', 'stemma', 'cero', 'cornice', 'farina', 'bocca', 'ricettario', 'mappa']
     },
-    p3: { nome: 'Porta III', prima: 'P3_Inizio.html', infermeria: 'P3_Infermeria.html', giochi: {}, ordine: [], oggetti: {}, ordineOgg: [] },
+    p3: {
+      nome: 'Porta III', prima: 'P3_Inizio.html', infermeria: 'P3_Infermeria.html', modi: true,
+      giochi: {
+        rebus:      { nome: 'Il rebus sulla roccia',  stanza: 'L\'Ingresso',        lettera: 'R', colore: '#E63946' },
+        cruciverba: { nome: 'Il cruciverba di Grýla', stanza: 'La Dispensa',        lettera: 'E', colore: '#2A9D8F' },
+        intarsio:   { nome: 'L\'intarsio del baule',  stanza: 'Il Telaio',          lettera: 'G', colore: '#F4A300' },
+        bilancia:   { nome: 'Il regalo col carbone',  stanza: 'La Grotta dei Doni', lettera: 'A', colore: '#3A86FF' },
+        differenze: { nome: 'Le due cucine',          stanza: 'La Tana di Grýla',   lettera: 'L', colore: '#FF5FA2' },
+        lago:       { nome: 'Il lago gelato',         stanza: 'Il Lago',            lettera: 'O', colore: '#7B2CBF' }
+      },
+      ordine: ['rebus', 'cruciverba', 'intarsio', 'bilancia', 'differenze', 'lago'],
+      oggetti: {}, ordineOgg: [],
+      biglietti: {
+        ghiacciolo: { dove: 'L\'Ingresso',
+          n: 'Ogni figura si legge col suo nome. La prima è una <b>torre</b>.',
+          d: 'Si legge da sinistra a destra: prima le lettere scritte su una figura, poi il nome della figura.' },
+        coperta: { dove: 'La Grotta dei Doni',
+          n: 'Dividi i regali in <b>tre</b> mucchietti uguali.',
+          d: 'Tre pesate danno al massimo 27 risposte. I casi possibili sono 24: non sprecarne nessuno.' },
+        barattolo: { dove: 'La Dispensa',
+          n: 'Le parole del baule: CALZA, RENNA, ABETE, CARTA, LENTE, AMARE.',
+          d: 'Nel baule c\'è una <b>BRINA</b>, e si legge da sinistra a destra.' },
+        rocchetto: { dove: 'Il Telaio',
+          n: 'Nel cruciverba, il nome della madre dei tredici si scrive senza accenti: <b>GRYLA</b>.',
+          d: 'Nel cruciverba, il nome della madre dei tredici si scrive senza accenti.' },
+        slittino: { dove: 'Il Lago',
+          n: 'Una differenza è nel cielo.',
+          d: 'Una differenza è negli <b>occhi</b> del gatto.' },
+        pipa: { dove: 'La Tana di Grýla',
+          n: 'Sul lago, la prima scivolata è verso <b>sinistra</b>.',
+          d: 'Sul lago, le prime due scivolate sono <b>sinistra</b> e <b>su</b>.' }
+      },
+      ordineBig: ['ghiacciolo', 'coperta', 'barattolo', 'rocchetto', 'slittino', 'pipa']
+    },
     p4: { nome: 'Porta IV',  prima: 'P4_Inizio.html', infermeria: 'P4_Infermeria.html', giochi: {}, ordine: [], oggetti: {}, ordineOgg: [] }
   };
   const PORTA_DI_GIOCO = {};
